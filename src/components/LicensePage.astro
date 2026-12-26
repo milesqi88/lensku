@@ -1,0 +1,33 @@
+---
+import SubpageLayout from '../layouts/SubpageLayout.astro';
+import { DICT } from '../data/i18n';
+import type { Locale } from '../data/site';
+import { licenseJsonLd } from '../data/seo';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = DICT[locale];
+---
+
+<SubpageLayout
+  locale={locale}
+  pageSlug="license"
+  heading={dict.navLicense}
+  description={dict.licenseIntro}
+  ogType="website"
+  jsonLd={licenseJsonLd(locale)}
+>
+  <h1>{dict.navLicense}</h1>
+  <p>{dict.licenseIntro}</p>
+  {
+    dict.licenseTerms.map((term) => (
+      <>
+        <h2>{term.heading}</h2>
+        <p>{term.body}</p>
+      </>
+    ))
+  }
+</SubpageLayout>

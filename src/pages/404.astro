@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout
+  locale="en"
+  pageSlug="404"
+  heading="Page not found"
+  description="The page you requested could not be found on Lensku."
+  noindex={true}
+>
+  <section class="wrap not-found">
+    <div class="code-404">404</div>
+    <h1>Page not found</h1>
+    <p>
+      The page you are looking for does not exist or has moved. Choose a language below or return to the
+      Lensku documentation.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="/">
+        <Icon name="grid" size={18} />
+        English Home
+      </a>
+      <a class="btn" href="/zh/">简体中文首页</a>
+      <a class="btn" href="/ja/">日本語ホーム</a>
+      <a class="btn" href="/docs/">
+        <Icon name="book" size={18} />
+        Docs
+      </a>
+    </div>
+  </section>
+</BaseLayout>

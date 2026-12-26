@@ -1,0 +1,128 @@
+---
+import { OG_IMAGE_PATH, absoluteUrl, resolveMediaUrl, type Locale } from '../data/site';
+import { DICT } from '../data/i18n';
+import Icon from './Icon.astro';
+
+export interface CaptionTrack {
+  src: string;
+  srclang: string;
+  label: string;
+  default?: boolean;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  locale?: Locale;
+  /** Self-hosted / Cloudflare R2 MP4 or WebM URL (relative paths resolve against PUBLIC_MEDIA_BASE_URL) */
+  src?: string;
+  /** YouTube video ID (e.g. "dQw4w9WgXcQ"), lazy-loaded via privacy-enhanced facade */
+  youtube?: string;
+  /** Bilibili BV ID (e.g. "BV1xx411c7mD"), lazy-loaded via facade */
+  bilibili?: string;
+  poster?: string;
+  captions?: CaptionTrack[];
+  duration?: string;
+  uploadDate?: string;
+  emitSchema?: boolean;
+}
+
+const {
+  title,
+  description,
+  locale = 'en',
+  src,
+  youtube,
+  bilibili,
+  poster,
+  captions = [],
+  duration,
+  uploadDate,
+  emitSchema = true,
+} = Astro.props;
+
+const dict = DICT[locale];
+const resolvedSrc = src ? resolveMediaUrl(src) : undefined;
+const resolvedPoster = poster
+  ? resolveMediaUrl(poster)
+  : youtube
+    ? `https://i.ytimg.com/vi/${youtube}/hqdefault.jpg`
+    : undefined;
+
+const embedUrl = youtube
+  ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtube)}?autoplay=1&rel=0`
+  : bilibili
+    ? `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(bilibili)}&high_quality=1&danmaku=0`
+    : undefined;
+
+const schema = emitSchema
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'VideoObject',
+      name: title,
+      description: description || title,
+      thumbnailUrl: resolvedPoster
+        ? resolvedPoster.startsWith('http')
+          ? resolvedPoster
+          : absoluteUrl(resolvedPoster)
+        : absoluteUrl(OG_IMAGE_PATH),
+      ...(resolvedSrc
+        ? { contentUrl: resolvedSrc.startsWith('http') ? resolvedSrc : absoluteUrl(resolvedSrc) }
+        : {}),
+      ...(embedUrl ? { embedUrl } : {}),
+      ...(duration ? { duration } : {}),
+      ...(uploadDate ? { uploadDate } : {}),
+    }
+  : null;
+---
+
+<figure class="video-box">
+  <div class="video-frame">
+    {
+      resolvedSrc ? (
+        <video
+          controls
+          preload="metadata"
+          playsinline
+          poster={resolvedPoster}
+          aria-label={title}
+        >
+          <source src={resolvedSrc} type={resolvedSrc.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />
+          {captions.map((track) => (
+            <track
+              kind="captions"
+              src={resolveMediaUrl(track.src)}
+              srclang={track.srclang}
+              label={track.label}
+              default={track.default}
+            />
+          ))}
+        </video>
+      ) : embedUrl ? (
+        <button
+          type="button"
+          class="video-facade"
+          data-embed-url={embedUrl}
+          data-video-title={title}
+          aria-label={`${dict.videoPlayLabel}: ${title}`}
+        >
+          {resolvedPoster && <img src={resolvedPoster} alt={title} loading="lazy" />}
+          <span class="video-play-btn">
+            <Icon name="run" size={14} />
+            {dict.videoPlayLabel}
+          </span>
+        </button>
+      ) : null
+    }
+  </div>
+  {
+    (title || description) && (
+      <figcaption>
+        <strong>{title}</strong>
+        {description && <span> — {description}</span>}
+      </figcaption>
+    )
+  }
+</figure>
+
+{schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}

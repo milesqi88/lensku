@@ -1,0 +1,29 @@
+---
+import DocArticlePage from '../../../components/DocArticlePage.astro';
+import { docSlugFromId, getLocaleDocs, type DocEntry } from '../../../data/docs';
+import type { Locale } from '../../../data/site';
+
+export async function getStaticPaths() {
+  const locales: Locale[] = ['zh', 'ja'];
+  const paths = [];
+  for (const locale of locales) {
+    const entries = await getLocaleDocs(locale);
+    for (const entry of entries) {
+      paths.push({
+        params: { locale, slug: docSlugFromId(entry.id) },
+        props: { entry, locale },
+      });
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  entry: DocEntry;
+  locale: Locale;
+}
+
+const { entry, locale } = Astro.props;
+---
+
+<DocArticlePage entry={entry} locale={locale} />

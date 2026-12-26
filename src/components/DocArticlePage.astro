@@ -1,0 +1,90 @@
+---
+import { render } from 'astro:content';
+import SubpageLayout from '../layouts/SubpageLayout.astro';
+import VideoPlayer from './VideoPlayer.astro';
+import { LOCALES, OG_IMAGE_PATH, absoluteUrl, localePath, resolveMediaUrl, type Locale } from '../data/site';
+import { docsJsonLd } from '../data/seo';
+import { docSlugFromId, getAllPublishedDocs, type DocEntry } from '../data/docs';
+
+interface Props {
+  entry: DocEntry;
+  locale: Locale;
+}
+
+const { entry, locale } = Astro.props;
+const { Content, headings } = await render(entry);
+const slug = docSlugFromId(entry.id);
+const pageSlug = `docs/${slug}`;
+
+const allDocs = await getAllPublishedDocs();
+const alternates = LOCALES.filter((loc) =>
+  allDocs.some((d) => d.data.locale === loc.code && docSlugFromId(d.id) === slug),
+).map((loc) => ({
+  hreflang: loc.hreflang,
+  path: localePath(loc.code, pageSlug),
+}));
+
+const v = entry.data.video;
+const videoMeta = v
+  ? {
+      name: v.title || entry.data.title,
+      description: v.description || entry.data.description,
+      thumbnailUrl: v.poster
+        ? resolveMediaUrl(v.poster).startsWith('http')
+          ? resolveMediaUrl(v.poster)
+          : absoluteUrl(resolveMediaUrl(v.poster))
+        : v.youtube
+          ? `https://i.ytimg.com/vi/${v.youtube}/hqdefault.jpg`
+          : absoluteUrl(OG_IMAGE_PATH),
+      ...(v.src
+        ? {
+            contentUrl: resolveMediaUrl(v.src).startsWith('http')
+              ? resolveMediaUrl(v.src)
+              : absoluteUrl(resolveMediaUrl(v.src)),
+          }
+        : {}),
+      ...(v.youtube
+        ? { embedUrl: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube)}` }
+        : v.bilibili
+          ? { embedUrl: `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(v.bilibili)}` }
+          : {}),
+      duration: v.duration,
+      uploadDate: v.uploadDate,
+    }
+  : undefined;
+---
+
+<SubpageLayout
+  locale={locale}
+  pageSlug={pageSlug}
+  heading={entry.data.title}
+  description={entry.data.description}
+  tocHeadings={headings}
+  alternates={alternates.length > 0 ? alternates : undefined}
+  jsonLd={docsJsonLd(locale, entry.data.title, entry.data.description, pageSlug, {
+    updatedAt: entry.data.updatedAt,
+    video: videoMeta,
+  })}
+>
+  <h1>{entry.data.title}</h1>
+  <p>{entry.data.description}</p>
+
+  {
+    v && (
+      <VideoPlayer
+        locale={locale}
+        title={v.title || entry.data.title}
+        description={v.description}
+        src={v.src}
+        youtube={v.youtube}
+        bilibili={v.bilibili}
+        poster={v.poster}
+        duration={v.duration}
+        uploadDate={v.uploadDate}
+        emitSchema={false}
+      />
+    )
+  }
+
+  <Content components={{ VideoPlayer }} />
+</SubpageLayout>

@@ -1,0 +1,65 @@
+---
+import SubpageLayout from '../layouts/SubpageLayout.astro';
+import Icon from './Icon.astro';
+import { DICT } from '../data/i18n';
+import { localePath, type Locale } from '../data/site';
+import { TOOLS } from '../data/tools';
+import { toolIconName } from '../data/icons';
+import { docsJsonLd } from '../data/seo';
+import { docSlugFromId, getLocaleDocs } from '../data/docs';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = DICT[locale];
+const localeDocs = await getLocaleDocs(locale);
+---
+
+<SubpageLayout
+  locale={locale}
+  pageSlug="docs"
+  heading={dict.navDocs}
+  description={dict.docsIntro}
+  jsonLd={docsJsonLd(locale, dict.gettingStarted, dict.docsIntro, 'docs')}
+>
+  <h1>{dict.gettingStarted}</h1>
+  <p>{dict.docsIntro}</p>
+
+  <div class="list">
+    {
+      TOOLS.map((tool) => (
+        <a class={tool.id} href={localePath(locale, tool.id)}>
+          <Icon name={toolIconName(tool.id)} size={24} />
+          <div>
+            <b>{tool.name}</b>
+            <span>{tool.copy[locale].head}</span>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+
+  {
+    localeDocs.length > 0 && (
+      <>
+        <h2>{dict.moreDocsHeading}</h2>
+        <div class="list">
+          {localeDocs.map((entry) => {
+            const slug = `docs/${docSlugFromId(entry.id)}`;
+            return (
+              <a href={localePath(locale, slug)}>
+                <Icon name="book" size={22} />
+                <div>
+                  <b>{entry.data.title}</b>
+                  <span>{entry.data.description}</span>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </>
+    )
+  }
+</SubpageLayout>

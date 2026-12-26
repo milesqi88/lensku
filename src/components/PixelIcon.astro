@@ -1,0 +1,20 @@
+---
+import { getPixelIconGeometry } from '../data/icons';
+import type { ToolId } from '../data/tools';
+
+interface Props {
+  id: ToolId;
+}
+
+const { id } = Astro.props;
+const geom = getPixelIconGeometry(id);
+---
+
+<svg
+  class="pixel"
+  aria-hidden="true"
+  viewBox={`0 0 ${geom.width} ${geom.height}`}
+  shape-rendering="crispEdges"
+>
+  {geom.paths.map((p) => <path fill={p.fill} d={p.d} />)}
+</svg>

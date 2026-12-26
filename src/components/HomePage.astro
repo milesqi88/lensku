@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+import PixelIcon from './PixelIcon.astro';
+import { DICT } from '../data/i18n';
+import { localePath, type Locale } from '../data/site';
+import { TOOLS } from '../data/tools';
+import { homeJsonLd } from '../data/seo';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = DICT[locale];
+---
+
+<BaseLayout
+  locale={locale}
+  pageSlug=""
+  heading={dict.homeTitle}
+  description={dict.summary}
+  ogType="website"
+  jsonLd={homeJsonLd(locale)}
+>
+  <section class="hero">
+    <div class="wrap inner">
+      <div class="copy">
+        <h1>
+          {dict.heroLine1}
+          <br />
+          <em>{dict.heroLine2}</em>
+        </h1>
+        <p>{dict.summary}</p>
+        <div class="actions">
+          <a class="btn primary" href="#tools">
+            <Icon name="grid" size={18} />
+            {dict.ctaExplore}
+          </a>
+          <a class="btn" href={localePath(locale, 'docs')}>
+            <Icon name="book" size={18} />
+            {dict.ctaDocs}
+          </a>
+        </div>
+      </div>
+
+      <section id="play" tabindex="-1" aria-label={dict.navPlay}>
+        <div class="mascot" aria-hidden="true">
+          <img src="/perch.webp" alt="" width="88" height="88" />
+        </div>
+        <div class="console">
+          <div class="toolbar">
+            <div class="lights" aria-hidden="true">
+              <i></i><i></i><i></i>
+            </div>
+            <label class="files">
+              <span aria-hidden="true">JS</span>
+              <select aria-label={dict.fileSelectLabel}>
+                <option>viewport.js</option>
+                <option>language.js</option>
+                <option>timezone.js</option>
+              </select>
+              <Icon name="chev" size={15} />
+            </label>
+            <button
+              type="button"
+              id="copy"
+              aria-label={dict.copyLabel}
+              data-ok={dict.copiedText}
+              data-select={dict.selectedText}
+            >
+              <Icon name="copy" size={18} />
+              <span role="status"></span>
+            </button>
+          </div>
+          <pre><code></code></pre>
+          <div class="bottom">
+            <div class="output">
+              <span aria-hidden="true">
+                <Icon name="console" size={18} />
+              </span>
+              <output aria-live="polite">{dict.readyText}</output>
+            </div>
+            <button type="button" id="run" class="btn primary">
+              <Icon name="run" size={13} />
+              {dict.runLabel}
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="wrap block" id="tools">
+    <div class="head">
+      <h2>{dict.toolboxHeading}</h2>
+      <div class="filters">
+        {
+          dict.filters.map((label, idx) => (
+            <button type="button" data-group={String(idx)} aria-pressed={idx === 0 ? 'true' : 'false'}>
+              {label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="cards">
+      {
+        TOOLS.map((tool) => {
+          const copy = tool.copy[locale];
+          return (
+            <a class={`card ${tool.id}`} data-type={String(tool.group)} href={localePath(locale, tool.id)}>
+              <div class="top">
+                <PixelIcon id={tool.id} />
+                <h3>{tool.name}</h3>
+              </div>
+              <p>{copy.desc}</p>
+              {tool.showStateOnCard && <small>{copy.state}</small>}
+            </a>
+          );
+        })
+      }
+    </div>
+  </section>
+</BaseLayout>

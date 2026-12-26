@@ -1,0 +1,20 @@
+---
+import DocArticlePage from '../../components/DocArticlePage.astro';
+import { docSlugFromId, getLocaleDocs, type DocEntry } from '../../data/docs';
+
+export async function getStaticPaths() {
+  const entries = await getLocaleDocs('en');
+  return entries.map((entry) => ({
+    params: { slug: docSlugFromId(entry.id) },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: DocEntry;
+}
+
+const { entry } = Astro.props;
+---
+
+<DocArticlePage entry={entry} locale="en" />

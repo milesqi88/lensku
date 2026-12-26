@@ -1,0 +1,41 @@
+---
+import SubpageLayout from '../layouts/SubpageLayout.astro';
+import PixelIcon from './PixelIcon.astro';
+import { DICT } from '../data/i18n';
+import type { Locale } from '../data/site';
+import { getToolById, type ToolId } from '../data/tools';
+import { toolJsonLd } from '../data/seo';
+
+interface Props {
+  locale: Locale;
+  toolId: ToolId;
+}
+
+const { locale, toolId } = Astro.props;
+const dict = DICT[locale];
+const tool = getToolById(toolId);
+const copy = tool.copy[locale];
+---
+
+<SubpageLayout
+  locale={locale}
+  pageSlug={tool.id}
+  heading={tool.name}
+  description={copy.desc}
+  jsonLd={toolJsonLd(locale, tool)}
+>
+  <div class={`caption ${tool.id}`}>
+    <PixelIcon id={tool.id} />
+    {copy.sub}
+  </div>
+  <h1>{tool.name}</h1>
+  <p>{copy.desc}</p>
+  <p>{copy.detail}</p>
+  <h2>{copy.head}</h2>
+  <ol>
+    {copy.steps.map((step) => <li>{step}</li>)}
+  </ol>
+  <div class="notice">
+    {copy.state} · {dict.workflowNotice}
+  </div>
+</SubpageLayout>

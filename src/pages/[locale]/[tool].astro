@@ -1,0 +1,18 @@
+---
+import ToolDetailPage from '../../components/ToolDetailPage.astro';
+import type { Locale } from '../../data/site';
+import { TOOLS, type ToolId } from '../../data/tools';
+
+export function getStaticPaths() {
+  const locales: Locale[] = ['zh', 'ja'];
+  return locales.flatMap((locale) =>
+    TOOLS.map((tool) => ({
+      params: { locale, tool: tool.id },
+    })),
+  );
+}
+
+const { locale, tool } = Astro.params as { locale: Locale; tool: ToolId };
+---
+
+<ToolDetailPage locale={locale} toolId={tool} />

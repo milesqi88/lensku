@@ -1,0 +1,198 @@
+import type { Locale } from './site';
+
+export interface LicenseTerm {
+  heading: string;
+  body: string;
+}
+
+export interface LocaleDictionary {
+  homeTitle: string;
+  summary: string;
+  heroLine1: string;
+  heroLine2: string;
+  navTools: string;
+  navDocs: string;
+  navPlay: string;
+  navLicense: string;
+  ctaExplore: string;
+  ctaDocs: string;
+  toolboxHeading: string;
+  filters: [string, string, string, string];
+  searchLabel: string;
+  searchPlaceholder: string;
+  searchEmpty: string;
+  languageLabel: string;
+  menuLabel: string;
+  closeLabel: string;
+  fileSelectLabel: string;
+  copyLabel: string;
+  copiedText: string;
+  selectedText: string;
+  readyText: string;
+  runLabel: string;
+  gettingStarted: string;
+  docsIntro: string;
+  workflowNotice: string;
+  licenseIntro: string;
+  licenseTerms: LicenseTerm[];
+  moreDocsHeading: string;
+  videoPlayLabel: string;
+}
+
+export const DICT: Record<Locale, LocaleDictionary> = {
+  en: {
+    homeTitle: 'Web scraping and JavaScript analysis tools',
+    summary: 'A developer toolkit for web scraping, JavaScript analysis, and browser emulation.',
+    heroLine1: 'See the web',
+    heroLine2: 'through code.',
+    navTools: 'Tools',
+    navDocs: 'Docs',
+    navPlay: 'Playground',
+    navLicense: 'License',
+    ctaExplore: 'Explore tools',
+    ctaDocs: 'Read docs',
+    toolboxHeading: 'The toolbox',
+    filters: ['All tools', 'Browsers', 'JavaScript', 'Automation'],
+    searchLabel: 'Search',
+    searchPlaceholder: 'Search tools and docs',
+    searchEmpty: 'No results found. Try another term.',
+    languageLabel: 'Language',
+    menuLabel: 'Menu',
+    closeLabel: 'Close',
+    fileSelectLabel: 'Choose a JavaScript example',
+    copyLabel: 'Copy code',
+    copiedText: 'Copied',
+    selectedText: 'Selected',
+    readyText: 'Ready to run',
+    runLabel: 'Run code',
+    gettingStarted: 'Getting started',
+    docsIntro:
+      'Pick a task to see a worked example. The first public releases are in preparation. You can try the browser examples in the playground now.',
+    workflowNotice: 'This example illustrates the planned workflow.',
+    licenseIntro:
+      'Lensku is preparing a source-available release. These proposed terms cover original Lensku code. Check the license included with each release for the exact terms.',
+    licenseTerms: [
+      {
+        heading: 'Personal use',
+        body: 'You may read, build, run and modify published code for personal study, research and non-commercial projects at no cost.',
+      },
+      {
+        heading: 'Organizations and commercial work',
+        body: 'Organizations need separate permission for internal development, testing and production. Freelance work, paid services and other commercial use also require permission.',
+      },
+      {
+        heading: 'Redistribution',
+        body: 'Releasing a modified version as a standalone product requires permission, including free releases and products with a different name.',
+      },
+      {
+        heading: 'Third-party components',
+        body: 'Chromium and other third-party components remain subject to their own licenses.',
+      },
+    ],
+    moreDocsHeading: 'Guides & tutorials',
+    videoPlayLabel: 'Play video',
+  },
+  zh: {
+    homeTitle: '网页采集与 JavaScript 分析工具集',
+    summary: '用 Lensku 采集网页、分析 JavaScript，在本地模拟浏览器环境。',
+    heroLine1: '用代码，',
+    heroLine2: '读懂网页。',
+    navTools: '工具',
+    navDocs: '文档',
+    navPlay: '在线示例',
+    navLicense: '授权说明',
+    ctaExplore: '探索工具',
+    ctaDocs: '阅读文档',
+    toolboxHeading: '工具箱',
+    filters: ['全部工具', '浏览器', 'JavaScript', '自动化'],
+    searchLabel: '搜索',
+    searchPlaceholder: '搜索工具和文档',
+    searchEmpty: '没有匹配结果，请换一个关键词。',
+    languageLabel: '语言',
+    menuLabel: '菜单',
+    closeLabel: '关闭',
+    fileSelectLabel: '选择 JavaScript 示例',
+    copyLabel: '复制代码',
+    copiedText: '已复制',
+    selectedText: '已选中',
+    readyText: '等待运行',
+    runLabel: '运行代码',
+    gettingStarted: '快速入门',
+    docsIntro: '按任务选择工具，查看操作示例。首批公开版本尚在准备中，现在可以先运行浏览器示例。',
+    workflowNotice: '以上为使用场景示例。',
+    licenseIntro:
+      'Lensku 计划以源码可见的方式发布。以下是自研代码的拟定使用范围，具体条款以各版本附带的许可文件为准。',
+    licenseTerms: [
+      {
+        heading: '个人非商业使用',
+        body: '个人学习、研究、实验及非商业兴趣项目可免费阅读、编译、运行和修改已公开代码。',
+      },
+      {
+        heading: '组织及商业用途',
+        body: '公司或其他组织的内部研发、测试与生产使用，以及个人接单、付费服务等商业用途，均需另行授权。',
+      },
+      {
+        heading: '修改版的独立发行',
+        body: '将修改版作为独立产品发布需要另行授权，包括免费发布和更换品牌。',
+      },
+      {
+        heading: '第三方组件',
+        body: 'Chromium 和其他第三方组件沿用各自适用的许可。',
+      },
+    ],
+    moreDocsHeading: '技术文档与视频讲解',
+    videoPlayLabel: '播放视频',
+  },
+  ja: {
+    homeTitle: 'Web スクレイピングと JavaScript 解析ツール',
+    summary: 'Web スクレイピング、JavaScript の解析、ブラウザ環境の再現に使える開発ツール集です。',
+    heroLine1: 'コードで読み解く',
+    heroLine2: 'ウェブの仕組み。',
+    navTools: 'ツール',
+    navDocs: 'ドキュメント',
+    navPlay: 'プレイグラウンド',
+    navLicense: 'ライセンス',
+    ctaExplore: 'ツールを見る',
+    ctaDocs: 'ドキュメント',
+    toolboxHeading: 'ツール一覧',
+    filters: ['すべて', 'ブラウザ', 'JavaScript', '自動化'],
+    searchLabel: '検索',
+    searchPlaceholder: 'ツールやドキュメントを検索',
+    searchEmpty: '該当する項目がありません。別のキーワードをお試しください。',
+    languageLabel: '言語',
+    menuLabel: 'メニュー',
+    closeLabel: '閉じる',
+    fileSelectLabel: 'JavaScript の例を選択',
+    copyLabel: 'コードをコピー',
+    copiedText: 'コピー済み',
+    selectedText: '選択済み',
+    readyText: '実行できます',
+    runLabel: '実行',
+    gettingStarted: 'はじめに',
+    docsIntro:
+      '目的に合ったツールを選んで使用例をご覧ください。初回リリースは準備中です。ブラウザの実行例はプレイグラウンドで試せます。',
+    workflowNotice: '上記は利用方法の一例です。',
+    licenseIntro:
+      'Lensku はソースコードの公開を準備しています。以下は独自コードに適用する予定の条件です。正式な内容は各リリースに同梱するライセンスをご確認ください。',
+    licenseTerms: [
+      {
+        heading: '個人での利用',
+        body: '個人の学習、研究、実験、非営利の趣味のプロジェクトでは、公開されたコードを無料で閲覧、ビルド、実行、変更できます。',
+      },
+      {
+        heading: '組織利用と商用利用',
+        body: '企業や団体での社内開発、テスト、本番利用には別途許可が必要です。受託開発、有料サービスなどの商用利用も同様です。',
+      },
+      {
+        heading: '改変版の配布',
+        body: '改変版を独立した製品として公開するには、無料配布や別名での公開も含めて許可が必要です。',
+      },
+      {
+        heading: 'サードパーティ製コンポーネント',
+        body: 'Chromium などのサードパーティ製コンポーネントには、それぞれのライセンスが適用されます。',
+      },
+    ],
+    moreDocsHeading: 'ガイドと動画解説',
+    videoPlayLabel: '動画を再生',
+  },
+};

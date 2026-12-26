@@ -1,0 +1,37 @@
+---
+title: Example Video Guide Template
+description: Draft template showing how to publish a Lensku technical guide with an embedded video tutorial.
+locale: en
+order: 999
+tool: browser
+draft: true
+updatedAt: "2026-12-26"
+video:
+  src: videos/browser-profiles-demo.mp4
+  poster: videos/browser-profiles-demo.webp
+  duration: PT3M45S
+  uploadDate: "2026-12-26"
+---
+
+import VideoPlayer from '../../../components/VideoPlayer.astro';
+
+Copy this file into `src/content/docs/en/`, `src/content/docs/zh/`, or `src/content/docs/ja/`, set `draft: false`, and run `pnpm build`.
+
+## Code Example
+
+```js
+const viewport = {
+  width: window.innerWidth,
+  height: window.innerHeight,
+};
+console.log(viewport);
+```
+
+## Inline Video Example
+
+<VideoPlayer
+  title="Optional Inline Walkthrough"
+  description="Supports self-hosted / Cloudflare R2 MP4 via PUBLIC_MEDIA_BASE_URL, or YouTube / Bilibili lazy embeds."
+  youtube="dQw4w9WgXcQ"
+  locale="en"
+/>

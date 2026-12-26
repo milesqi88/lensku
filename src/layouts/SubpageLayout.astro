@@ -1,0 +1,126 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { DICT } from '../data/i18n';
+import { localePath, type Locale } from '../data/site';
+import { TOOLS } from '../data/tools';
+import { toolIconName } from '../data/icons';
+import { docSlugFromId, getLocaleDocs } from '../data/docs';
+
+export interface TocHeading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  locale: Locale;
+  pageSlug: string;
+  heading: string;
+  description: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>;
+  tocHeadings?: TocHeading[];
+  alternates?: Array<{ hreflang: string; path: string }>;
+}
+
+const {
+  locale,
+  pageSlug,
+  heading,
+  description,
+  ogType = 'article',
+  jsonLd,
+  tocHeadings = [],
+  alternates,
+} = Astro.props;
+
+const dict = DICT[locale];
+const base = localePath(locale);
+const localeDocs = await getLocaleDocs(locale);
+const filteredToc = tocHeadings.filter((h) => h.depth === 2 || h.depth === 3);
+const hasToc = filteredToc.length > 0;
+---
+
+<BaseLayout
+  locale={locale}
+  pageSlug={pageSlug}
+  heading={heading}
+  description={description}
+  ogType={ogType}
+  jsonLd={jsonLd}
+  alternates={alternates}
+>
+  <div class:list={['wrap', 'layout', hasToc && 'layout-with-toc']}>
+    <aside aria-label="Documentation navigation">
+      <a class={pageSlug === 'docs' ? 'current' : undefined} href={localePath(locale, 'docs')}>
+        <Icon name="book" size={19} />
+        {dict.gettingStarted}
+      </a>
+
+      {
+        TOOLS.map((tool) => (
+          <a
+            class:list={[tool.id, pageSlug === tool.id && 'current']}
+            href={localePath(locale, tool.id)}
+          >
+            <Icon name={toolIconName(tool.id)} size={19} />
+            {tool.name}
+          </a>
+        ))
+      }
+
+      {
+        localeDocs.length > 0 && (
+          <>
+            <div class="aside-label">{dict.moreDocsHeading}</div>
+            {localeDocs.map((entry) => {
+              const slug = `docs/${docSlugFromId(entry.id)}`;
+              return (
+                <a class={pageSlug === slug ? 'current' : undefined} href={localePath(locale, slug)}>
+                  <Icon name="code" size={18} />
+                  {entry.data.title}
+                </a>
+              );
+            })}
+          </>
+        )
+      }
+
+      <a
+        class={pageSlug === 'license' ? 'current' : undefined}
+        href={localePath(locale, 'license')}
+      >
+        <Icon name="license" size={19} />
+        {dict.navLicense}
+      </a>
+    </aside>
+
+    <article>
+      <slot />
+      <div class="actions">
+        <a class="btn primary" href={`${base}#play`}>
+          <Icon name="code" size={18} />
+          {dict.navPlay}
+        </a>
+        <a class="btn" href={`${base}#tools`}>
+          <Icon name="grid" size={18} />
+          {dict.navTools}
+        </a>
+      </div>
+    </article>
+
+    {
+      hasToc && (
+        <nav class="toc" aria-label="On this page">
+          <div class="toc-title">On this page</div>
+          {filteredToc.map((h) => (
+            <a class={h.depth === 3 ? 'depth-3' : undefined} href={`#${h.slug}`}>
+              {h.text}
+            </a>
+          ))}
+        </nav>
+      )
+    }
+  </div>
+</BaseLayout>

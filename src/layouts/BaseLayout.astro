@@ -1,0 +1,275 @@
+---
+import '../styles/global.css';
+import {
+  GITHUB_URL,
+  LOCALES,
+  LOCALE_MAP,
+  OG_IMAGE_PATH,
+  SITE_NAME,
+  absoluteUrl,
+  localePath,
+  type Locale,
+} from '../data/site';
+import { DICT } from '../data/i18n';
+import { TOOLS } from '../data/tools';
+import { toolIconName } from '../data/icons';
+import { docSlugFromId, getLocaleDocs } from '../data/docs';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+  locale: Locale;
+  pageSlug?: string;
+  heading: string;
+  description: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
+  /** Override alternate language links (defaults to same pageSlug across en/zh/ja) */
+  alternates?: Array<{ hreflang: string; path: string }>;
+}
+
+const {
+  locale,
+  pageSlug = '',
+  heading,
+  description,
+  ogType = 'website',
+  jsonLd,
+  noindex = false,
+  alternates,
+} = Astro.props;
+
+const localeInfo = LOCALE_MAP[locale];
+const dict = DICT[locale];
+const base = localeInfo.basePath;
+const currentPath = localePath(locale, pageSlug);
+const canonicalUrl = absoluteUrl(currentPath);
+const ogImageUrl = absoluteUrl(OG_IMAGE_PATH);
+
+const hreflangLinks =
+  alternates ??
+  LOCALES.map((loc) => ({
+    hreflang: loc.hreflang,
+    path: localePath(loc.code, pageSlug),
+  }));
+
+const defaultAlternatePath =
+  hreflangLinks.find((item) => item.hreflang === 'en')?.path ?? localePath('en', pageSlug);
+
+const localeDocs = await getLocaleDocs(locale);
+---
+
+<!DOCTYPE html>
+<html lang={localeInfo.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{heading} · {SITE_NAME}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    {noindex && <meta name="robots" content="noindex,follow" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
+    {
+      !noindex &&
+        hreflangLinks.map((alt) => (
+          <link rel="alternate" hreflang={alt.hreflang} href={absoluteUrl(alt.path)} />
+        ))
+    }
+    {!noindex && <link rel="alternate" hreflang="x-default" href={absoluteUrl(defaultAlternatePath)} />}
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={`${heading} · ${SITE_NAME}`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={localeInfo.ogLocale} />
+    {
+      LOCALES.filter((loc) => loc.code !== locale).map((loc) => (
+        <meta property="og:locale:alternate" content={loc.ogLocale} />
+      ))
+    }
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE_NAME} — ${dict.homeTitle}`} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={`${heading} · ${SITE_NAME}`} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href={base}>
+          <img width="132" height="34" src="/logo.svg" alt={SITE_NAME} />
+        </a>
+
+        <nav class="main" aria-label="Primary">
+          <div class="pop">
+            <button type="button" aria-expanded="false" aria-controls="tools-nav">
+              {dict.navTools}
+              <Icon name="chev" size={14} />
+            </button>
+            <div class="dropdown" id="tools-nav" hidden>
+              <a href={`${base}#tools`}>
+                <Icon name="grid" size={18} />
+                {dict.filters[0]}
+              </a>
+              {
+                TOOLS.map((tool) => (
+                  <a class={tool.id} href={localePath(locale, tool.id)}>
+                    <Icon name={toolIconName(tool.id)} size={19} />
+                    {tool.name}
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+          <a href={localePath(locale, 'docs')}>{dict.navDocs}</a>
+          <a href={`${base}#play`}>{dict.navPlay}</a>
+          <a href={localePath(locale, 'license')}>{dict.navLicense}</a>
+        </nav>
+
+        <div class="utils">
+          <button
+            type="button"
+            class="search"
+            aria-label={dict.searchLabel}
+            aria-haspopup="dialog"
+            title={`${dict.searchLabel} (Ctrl / ⌘ K)`}
+          >
+            <Icon name="search" size={20} />
+          </button>
+
+          <div class="pop">
+            <button
+              type="button"
+              aria-expanded="false"
+              aria-controls="languages"
+              aria-label={dict.languageLabel}
+            >
+              <Icon name="globe" size={18} />
+              <span>{localeInfo.label}</span>
+              <Icon name="chev" size={14} />
+            </button>
+            <div class="dropdown" id="languages" hidden>
+              {
+                LOCALES.map((loc) => {
+                  const target =
+                    hreflangLinks.find((a) => a.hreflang === loc.hreflang)?.path ??
+                    localePath(loc.code, pageSlug);
+                  const isCurrent = loc.code === locale;
+                  return (
+                    <a
+                      lang={loc.htmlLang}
+                      hreflang={loc.hreflang}
+                      href={target}
+                      aria-current={isCurrent ? 'page' : undefined}
+                    >
+                      {loc.label}
+                      {isCurrent && <Icon name="check" size={16} />}
+                    </a>
+                  );
+                })
+              }
+            </div>
+          </div>
+
+          <a class="git" href={GITHUB_URL} aria-label="GitHub" target="_blank" rel="noopener">
+            <Icon name="github" size={21} />
+            <span>GitHub</span>
+          </a>
+
+          <div class="pop mobile">
+            <button
+              type="button"
+              aria-label={dict.menuLabel}
+              aria-expanded="false"
+              aria-controls="mobile-menu"
+            >
+              <Icon name="menu" size={23} />
+            </button>
+            <div class="dropdown" id="mobile-menu" hidden>
+              <a href={`${base}#tools`}>{dict.filters[0]}</a>
+              <a href={localePath(locale, 'docs')}>{dict.navDocs}</a>
+              <a href={`${base}#play`}>{dict.navPlay}</a>
+              <a href={localePath(locale, 'license')}>{dict.navLicense}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer>
+      <div class="wrap bar">
+        <a class="brand" href={base}>
+          <img width="132" height="34" src="/logo.svg" alt={SITE_NAME} />
+        </a>
+        <nav aria-label="Footer">
+          <a href={`${base}#tools`}>{dict.navTools}</a>
+          <a href={localePath(locale, 'docs')}>{dict.navDocs}</a>
+          <a href={`${base}#play`}>{dict.navPlay}</a>
+          <a href={localePath(locale, 'license')}>{dict.navLicense}</a>
+        </nav>
+        <small>© 2026 {SITE_NAME}</small>
+      </div>
+    </footer>
+
+    <dialog aria-label={dict.searchLabel}>
+      <div class="query">
+        <Icon name="search" size={22} />
+        <input
+          type="search"
+          aria-label={dict.searchPlaceholder}
+          placeholder={dict.searchPlaceholder}
+          autocomplete="off"
+        />
+        <button type="button" class="close" aria-label={dict.closeLabel}>
+          <Icon name="close" size={22} />
+        </button>
+      </div>
+      <div class="results">
+        {
+          TOOLS.map((tool) => (
+            <a
+              class={tool.id}
+              data-terms={`${tool.keywords} ${tool.tag}`}
+              href={localePath(locale, tool.id)}
+            >
+              <Icon name={toolIconName(tool.id)} size={21} />
+              <b>{tool.name}</b>
+              <span>{tool.copy[locale].sub}</span>
+            </a>
+          ))
+        }
+        {
+          localeDocs.map((entry) => {
+            const slug = `docs/${docSlugFromId(entry.id)}`;
+            return (
+              <a data-terms={`${entry.data.tool} ${entry.data.description}`} href={localePath(locale, slug)}>
+                <Icon name="book" size={20} />
+                <b>{entry.data.title}</b>
+                <span>{dict.navDocs}</span>
+              </a>
+            );
+          })
+        }
+        <a href={localePath(locale, 'docs')}>{dict.navDocs}</a>
+        <a href={`${base}#play`}>{dict.navPlay}</a>
+        <a href={localePath(locale, 'license')}>{dict.navLicense}</a>
+        <p hidden>{dict.searchEmpty}</p>
+      </div>
+    </dialog>
+  </body>
+</html>
