@@ -57,3 +57,7 @@ Set `PUBLIC_MEDIA_BASE_URL` (see `.env.example`) to point relative video paths (
 ## Static Deployment
 
 `pnpm build` outputs pure static files to `dist/`. It can be served directly by Nginx (e.g. `/var/www/lensku` with `try_files $uri $uri/ =404;` and `error_page 404 /404.html;`) or Cloudflare Pages with no Node runtime required.
+
+## Development Note
+
+Architecture, design direction, and release decisions are human-directed, developed with AI-assisted engineering workflows and validated through automated typecheck, build, and SEO/link verification before publication.
