@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { GITHUB_URL, SITE_ORIGIN, absoluteUrl, localePath } from '../data/site';
+import { CONTACT_EMAIL, GITHUB_URL, SITE_ORIGIN, absoluteUrl, localePath } from '../data/site';
 import { TOOLS } from '../data/tools';
 import { docSlugFromId, getAllPublishedDocs } from '../data/docs';
 
@@ -15,6 +15,7 @@ export const GET: APIRoute = async () => {
     `- Official Website: ${SITE_ORIGIN}/`,
     `- Languages: English (${SITE_ORIGIN}/), Simplified Chinese (${SITE_ORIGIN}/zh/), Japanese (${SITE_ORIGIN}/ja/)`,
     `- GitHub: ${GITHUB_URL}`,
+    `- Licensing Contact: ${CONTACT_EMAIL}`,
     `- License Policy: Source-available (proposed Lensku Personal Use License 1.0) — free for personal non-commercial study, research, and experiments; separate permission required for organizational, commercial, or standalone derivative redistribution. Third-party components such as Chromium keep their own licenses.`,
     '',
     '## Core Tools',

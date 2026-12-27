@@ -35,6 +35,8 @@ export interface LocaleDictionary {
   workflowNotice: string;
   licenseIntro: string;
   licenseTerms: LicenseTerm[];
+  licenseContactHeading: string;
+  licenseContactIntro: string;
   moreDocsHeading: string;
   videoPlayLabel: string;
 }
@@ -82,13 +84,16 @@ export const DICT: Record<Locale, LocaleDictionary> = {
       },
       {
         heading: 'Redistribution',
-        body: 'Releasing a modified version as a standalone product requires permission, including free releases and products with a different name.',
+        body: 'Releasing a modified version as a standalone product requires permission, including free releases and products with a different name. Platform source forks (such as GitHub Fork) for personal non-commercial study or upstream pull requests are permitted as long as the license remains intact and the fork is not distributed as a standalone product.',
       },
       {
         heading: 'Third-party components',
         body: 'Chromium and other third-party components remain subject to their own licenses.',
       },
     ],
+    licenseContactHeading: 'Commercial & organizational licensing',
+    licenseContactIntro:
+      'For organizational use, commercial work, or standalone redistribution permission, contact us directly. Standard pricing is not published in advance; terms are arranged individually.',
     moreDocsHeading: 'Guides & tutorials',
     videoPlayLabel: 'Play video',
   },
@@ -133,13 +138,16 @@ export const DICT: Record<Locale, LocaleDictionary> = {
       },
       {
         heading: '修改版的独立发行',
-        body: '将修改版作为独立产品发布需要另行授权，包括免费发布和更换品牌。',
+        body: '将修改版作为独立产品发布需要另行授权，包括免费发布和更换品牌。仅通过 GitHub 等代码托管平台标准 Fork 功能用于个人非商业学习或提交 Pull Request 的源码 Fork 允许保留，但不得对外发行或包装成独立产品。',
       },
       {
         heading: '第三方组件',
         body: 'Chromium 和其他第三方组件沿用各自适用的许可。',
       },
     ],
+    licenseContactHeading: '组织与商业授权联系',
+    licenseContactIntro:
+      '如需组织内部使用、商业用途或独立发行授权，请直接邮件联系沟通。暂不公布统一标准报价，授权范围与条款按实际需求单独确认。',
     moreDocsHeading: '技术文档与视频讲解',
     videoPlayLabel: '播放视频',
   },
@@ -185,13 +193,16 @@ export const DICT: Record<Locale, LocaleDictionary> = {
       },
       {
         heading: '改変版の配布',
-        body: '改変版を独立した製品として公開するには、無料配布や別名での公開も含めて許可が必要です。',
+        body: '改変版を独立した製品として公開するには、無料配布や別名での公開も含めて許可が必要です。GitHub の標準的な Fork 機能による個人の非営利学習やプルリクエスト作成は、ライセンス表示を保持し独立製品として配布しない限り許可されます。',
       },
       {
         heading: 'サードパーティ製コンポーネント',
         body: 'Chromium などのサードパーティ製コンポーネントには、それぞれのライセンスが適用されます。',
       },
     ],
+    licenseContactHeading: '組織・商用ライセンスのお問い合わせ',
+    licenseContactIntro:
+      '組織での利用、商用利用、または改変版の独立配布については、事前にメールでお問い合わせください。一律の定価は設けず、用途に応じて個別に条件をご案内します。',
     moreDocsHeading: 'ガイドと動画解説',
     videoPlayLabel: '動画を再生',
   },

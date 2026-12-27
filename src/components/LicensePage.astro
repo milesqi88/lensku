@@ -1,7 +1,7 @@
 ---
 import SubpageLayout from '../layouts/SubpageLayout.astro';
 import { DICT } from '../data/i18n';
-import type { Locale } from '../data/site';
+import { CONTACT_EMAIL, type Locale } from '../data/site';
 import { licenseJsonLd } from '../data/seo';
 
 interface Props {
@@ -30,4 +30,9 @@ const dict = DICT[locale];
       </>
     ))
   }
+  <h2>{dict.licenseContactHeading}</h2>
+  <p>{dict.licenseContactIntro}</p>
+  <div class="notice">
+    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+  </div>
 </SubpageLayout>

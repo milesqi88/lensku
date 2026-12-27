@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { GITHUB_URL, LOCALES, SITE_ORIGIN, absoluteUrl, localePath } from '../data/site';
+import { CONTACT_EMAIL, GITHUB_URL, LOCALES, SITE_ORIGIN, absoluteUrl, localePath } from '../data/site';
 import { DICT } from '../data/i18n';
 import { TOOLS } from '../data/tools';
 import { docSlugFromId, getAllPublishedDocs } from '../data/docs';
@@ -12,6 +12,7 @@ export const GET: APIRoute = async () => {
     '',
     `Canonical Origin: ${SITE_ORIGIN}`,
     `GitHub Profile: ${GITHUB_URL}`,
+    `Licensing Contact: ${CONTACT_EMAIL}`,
     'Supported Locales: en (/), zh-CN (/zh/), ja (/ja/)',
     '',
     '## Summary',

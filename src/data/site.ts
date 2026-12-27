@@ -12,6 +12,7 @@ export interface LocaleConfig {
 export const SITE_ORIGIN = 'https://lensku.com';
 export const SITE_NAME = 'Lensku';
 export const GITHUB_URL = 'https://github.com/milesqi88';
+export const CONTACT_EMAIL = 'hi@milesqi.com';
 export const OG_IMAGE_PATH = '/og-card.png';
 
 export const LOCALES: readonly LocaleConfig[] = [
