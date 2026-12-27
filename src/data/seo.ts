@@ -97,7 +97,9 @@ export function toolJsonLd(locale: Locale, tool: ToolItem) {
         '@type': 'SoftwareApplication',
         name: tool.name,
         applicationCategory: tool.category,
-        operatingSystem: 'Linux, macOS, Windows',
+        operatingSystem: tool.operatingSystem ?? 'Linux, macOS, Windows',
+        ...(tool.versionLabel ? { softwareVersion: tool.versionLabel } : {}),
+        ...(tool.repoUrl ? { codeRepository: tool.repoUrl } : {}),
         description: `${copy.desc} ${copy.detail}`,
         url,
         inLanguage: lang,
@@ -105,7 +107,7 @@ export function toolJsonLd(locale: Locale, tool: ToolItem) {
         license: absoluteUrl(localePath(locale, 'license')),
         softwareHelp: {
           '@type': 'CreativeWork',
-          url: absoluteUrl(localePath(locale, 'docs')),
+          url: absoluteUrl(localePath(locale, tool.quickstartSlug ?? 'docs')),
         },
       },
       breadcrumbSchema([

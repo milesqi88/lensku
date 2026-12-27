@@ -1,0 +1,68 @@
+---
+title: Lensku Browser Wave 1 构建与本地验收指南
+description: 在 Linux x64 上基于 Chromium 149 应用 12 个纯 BSD 补丁、完成自由编解码器编译，并运行 3 分钟零外网双 Profile 本地验收。
+locale: zh
+order: 10
+tool: browser
+draft: false
+updatedAt: "2026-12-27"
+---
+
+**Lensku Browser Wave 1** 现已以 **源码可见（Source Available）** 方式公开在 [github.com/milesqi88/lensku-browser](https://github.com/milesqi88/lensku-browser)。仓库不镜像 47 GB 的 Chromium 完整源码树，而是只版本控制最小内核补丁集、构建脚手架、带单实例租约的 Python Profile Manager 以及零外网本地验收套件。
+
+> **Wave 1 范围与边界**：锁定上游 **Chromium `149.0.7827.200`**（Linux Stable x64 自编译），首波暂不提供预编译安装包。默认构建使用自由编解码器（`proprietary_codecs=false`、`ffmpeg_branding="Chromium"`、`enable_widevine=false`）。Lensku Browser 为独立项目，与 Google LLC 或 Google Chrome 无任何隶属关系。
+
+## Wave 1 包含的 12 个纯 BSD 内核补丁
+
+第一波严格筛选了 12 个仅触及上游 BSD-2-Clause / BSD-3-Clause 文件的内核补丁（零 LGPL 补丁），补丁本身沿用各自上游开源许可：
+
+| 补丁 | 作用面 | 行为说明 |
+|---|---|---|
+| `0001-fake-hardware-concurrency.patch` | `navigator.hardwareConcurrency` | 按档案注入 CPU 核心数，主线程与 Worker 一致 |
+| `0002-forward-fp-switches-to-renderer.patch` | 渲染进程 IPC | 将 `--fp-*` 开关从主进程转发至 Blink 渲染进程 |
+| `0003-canvas-fingerprint-noise.patch` | Canvas `toDataURL` | 位置相关稀疏 `±1` 种子噪声，抵御 LSB 位剥离 |
+| `0004-webgl-renderer-vendor.patch` | WebGL 显卡信息 | 伪装 `UNMASKED_VENDOR_WEBGL` 与 `UNMASKED_RENDERER_WEBGL` |
+| `0005-audio-fingerprint-noise.patch` | `AudioBuffer` | 基于种子的幂等时域音频微扰 |
+| `0006-os-identity-spoof.patch` | OS / UA / UA-CH | HTTP `Sec-CH-UA*`、JS `userAgentData` 与 `navigator.platform` 单一来源一致 |
+| `0007-webrtc-force-policy.patch` | WebRTC ICE | 源码级 fail-closed 强制策略，防止非代理 UDP 泄漏 |
+| `0008-headless-outerwindow-size.patch` | Headless 窗口几何 | 修复无头模式下 `window.outerWidth / outerHeight === 0` |
+| `0010-getimagedata-noise.patch` | Canvas `getImageData` | 与 `toDataURL` 逐像素对齐的绝对坐标噪声 |
+| `0011-webgl-readpixels-noise.patch` | WebGL `readPixels` | 帧缓冲坐标对齐的稀疏 `±1` RGBA8 读回噪声 |
+| `0012-analyser-frequency-noise.patch` | `AnalyserNode` | 频域浮点与字节读取接口一致扰动 |
+| `0017-canvas-toblob-noise.patch` | Canvas `toBlob` | 确保 `toBlob`、`toDataURL`、`getImageData` 三路径逐像素一致 |
+
+## 快速上手（Linux x64）
+
+```bash
+git clone https://github.com/milesqi88/lensku-browser.git
+cd lensku-browser
+
+# 1. 拉取锁定版本 Chromium 149.0.7827.200
+bash scripts/pull-chromium.sh
+
+# 2. 依次应用 12 个纯 BSD 补丁（支持幂等重跑）
+bash scripts/apply-patches.sh ~/chromium/src
+
+# 3. 使用默认自由编解码器参数编译
+bash scripts/build.sh ~/chromium/src
+
+# 4. 安装 Python 工具链并运行 3 分钟零外网本地验收
+uv sync
+uv run python3 examples/local-verify/run_demo.py
+```
+
+手动运行非官方构建时请附带 `--disable-field-trial-config`（使用 `lensku_browser.py` 启动时会自动注入），避免实验配置影响运行时接口表面。
+
+## 3 分钟本地验收示例验证了什么
+
+`examples/local-verify/run_demo.py` 会在 `127.0.0.1` 启动纯本地静态测试页 `probe.html`（不访问任何外部网站），创建两个临时隔离档案 `demo_win` 与 `demo_mac` 并重启复测，自动断言：
+
+1. **隔离性**：两个档案的 OS、核心数、WebGL、Canvas、Audio 指纹哈希互不相同。
+2. **确定性**：重启 `demo_win` 后两次采样的全部指纹哈希逐字节恒定。
+3. **内部一致性**：HTTP `Sec-CH-UA-Platform` ≡ JS `userAgentData.platform` ≡ `navigator.platform`；Canvas `toDataURL` ≡ `getImageData` ≡ `toBlob` 逐像素零差异；`navigator.webdriver === false`；Headless 窗口宽高大于 0。
+
+## 后续波次与许可边界
+
+- **Wave 2（规划中）**：其余环境伪装补丁（含独立 LGPL 拆分的 `mouse_event.cc`）、拟人输入、本地 WebUI 与 AI Agent MCP Server。
+- **Wave 3（规划中）**：跨平台 WebGPU 预设与合规审查后的预编译发行包。
+- **许可说明**：自研脚手架、Python Profile Manager（`lensku_browser.py`、`src/`）与测试工具适用 **Lensku Personal Use License 1.0**（源码可见，个人非商业学习与实验免费；组织使用、商用及独立发行请联系 `hi@milesqi.com`）。`patches/` 下所有补丁遵循对应上游 BSD-2-Clause / BSD-3-Clause 许可。

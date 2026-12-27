@@ -1,8 +1,9 @@
 ---
 import SubpageLayout from '../layouts/SubpageLayout.astro';
 import PixelIcon from './PixelIcon.astro';
+import Icon from './Icon.astro';
 import { DICT } from '../data/i18n';
-import type { Locale } from '../data/site';
+import { localePath, type Locale } from '../data/site';
 import { getToolById, type ToolId } from '../data/tools';
 import { toolJsonLd } from '../data/seo';
 
@@ -31,11 +32,32 @@ const copy = tool.copy[locale];
   <h1>{tool.name}</h1>
   <p>{copy.desc}</p>
   <p>{copy.detail}</p>
+
+  {
+    (tool.repoUrl || tool.quickstartSlug) && (
+      <div class="actions tool-links">
+        {tool.repoUrl && (
+          <a class="btn primary" href={tool.repoUrl} target="_blank" rel="noopener">
+            <Icon name="github" size={18} />
+            {dict.viewOnGithub}
+          </a>
+        )}
+        {tool.quickstartSlug && (
+          <a class="btn" href={localePath(locale, tool.quickstartSlug)}>
+            <Icon name="book" size={18} />
+            {dict.quickstartGuide}
+          </a>
+        )}
+      </div>
+    )
+  }
+
   <h2>{copy.head}</h2>
   <ol>
     {copy.steps.map((step) => <li>{step}</li>)}
   </ol>
-  <div class="notice">
-    {copy.state} · {dict.workflowNotice}
+
+  <div class:list={['notice', tool.published && 'notice-live']}>
+    {tool.published ? copy.state : `${copy.state} · ${dict.workflowNotice}`}
   </div>
 </SubpageLayout>

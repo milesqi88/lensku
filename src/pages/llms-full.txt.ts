@@ -28,6 +28,8 @@ export const GET: APIRoute = async () => {
       '',
       `### ${tool.name} (${tool.copy.en.sub})`,
       `- Status: ${tool.copy.en.state}`,
+      ...(tool.repoUrl ? [`- Repository: ${tool.repoUrl}`] : []),
+      ...(tool.versionLabel ? [`- Version / Baseline: ${tool.versionLabel}`] : []),
       `- URLs: ${LOCALES.map((l) => `${l.hreflang}: ${absoluteUrl(localePath(l.code, tool.id))}`).join(' | ')}`,
       `- Overview (EN): ${tool.copy.en.desc} ${tool.copy.en.detail}`,
       `- Overview (ZH): ${tool.copy.zh.desc} ${tool.copy.zh.detail}`,

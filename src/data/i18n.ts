@@ -33,6 +33,8 @@ export interface LocaleDictionary {
   gettingStarted: string;
   docsIntro: string;
   workflowNotice: string;
+  viewOnGithub: string;
+  quickstartGuide: string;
   licenseIntro: string;
   licenseTerms: LicenseTerm[];
   licenseContactHeading: string;
@@ -69,8 +71,10 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     runLabel: 'Run code',
     gettingStarted: 'Getting started',
     docsIntro:
-      'Pick a task to see a worked example. The first public releases are in preparation. You can try the browser examples in the playground now.',
+      'Pick a task to see a worked example. Lensku Browser Wave 1 is now available as source-available patches and tooling; other modules are in preparation.',
     workflowNotice: 'This example illustrates the planned workflow.',
+    viewOnGithub: 'View repository on GitHub',
+    quickstartGuide: 'Wave 1 Quickstart guide',
     licenseIntro:
       'Lensku is preparing a source-available release. These proposed terms cover original Lensku code. Check the license included with each release for the exact terms.',
     licenseTerms: [
@@ -123,8 +127,10 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     readyText: '等待运行',
     runLabel: '运行代码',
     gettingStarted: '快速入门',
-    docsIntro: '按任务选择工具，查看操作示例。首批公开版本尚在准备中，现在可以先运行浏览器示例。',
+    docsIntro: '按任务选择工具或查阅实战指南。Lensku Browser Wave 1 已以源码可见方式公开，其余模块正在分批整理发布。',
     workflowNotice: '以上为使用场景示例。',
+    viewOnGithub: '查看 GitHub 仓库',
+    quickstartGuide: '查看 Wave 1 构建与验收指南',
     licenseIntro:
       'Lensku 计划以源码可见的方式发布。以下是自研代码的拟定使用范围，具体条款以各版本附带的许可文件为准。',
     licenseTerms: [
@@ -178,8 +184,10 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     runLabel: '実行',
     gettingStarted: 'はじめに',
     docsIntro:
-      '目的に合ったツールを選んで使用例をご覧ください。初回リリースは準備中です。ブラウザの実行例はプレイグラウンドで試せます。',
+      '目的に合ったツールやガイドをご覧ください。Lensku Browser Wave 1 は Source Available として公開中、その他のモジュールは順次公開準備中です。',
     workflowNotice: '上記は利用方法の一例です。',
+    viewOnGithub: 'GitHub リポジトリを見る',
+    quickstartGuide: 'Wave 1 クイックスタートを見る',
     licenseIntro:
       'Lensku はソースコードの公開を準備しています。以下は独自コードに適用する予定の条件です。正式な内容は各リリースに同梱するライセンスをご確認ください。',
     licenseTerms: [

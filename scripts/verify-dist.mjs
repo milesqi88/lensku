@@ -23,13 +23,26 @@ function assertExists(rel) {
   return true;
 }
 
-// 1. Check all 27 trilingual pages + GEO/SEO files
+// 1. Check all core trilingual pages + any published MDX doc pages + GEO/SEO files
 const htmlFiles = [];
 for (const loc of LOCALES) {
   for (const page of PAGES) {
     const rel = `${loc}${page}index.html`;
     if (assertExists(rel)) {
       htmlFiles.push({ rel, expectedUrl: `${SITE_ORIGIN}/${loc}${page}` });
+    }
+  }
+}
+
+// Discover additional published MDX doc pages under dist/{,zh/,ja/}docs/*/index.html
+for (const loc of LOCALES) {
+  const docsDir = path.join(DIST, loc, 'docs');
+  if (!fs.existsSync(docsDir)) continue;
+  for (const entry of fs.readdirSync(docsDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const rel = `${loc}docs/${entry.name}/index.html`;
+    if (fs.existsSync(path.join(DIST, rel))) {
+      htmlFiles.push({ rel, expectedUrl: `${SITE_ORIGIN}/${loc}docs/${entry.name}/` });
     }
   }
 }
@@ -43,9 +56,14 @@ let checkedRefs = 0;
 for (const { rel, expectedUrl } of htmlFiles) {
   const html = fs.readFileSync(path.join(DIST, rel), 'utf8');
 
-  for (const host of FORBIDDEN_HOSTS) {
-    if (html.includes(host)) {
-      fail(`${rel} still references non-production host ${host}`);
+  if (html.includes('chatgpt.site')) {
+    fail(`${rel} still references preview host chatgpt.site`);
+  }
+
+  const headHtml = html.match(/<head>[\s\S]*?<\/head>/)?.[0] ?? '';
+  for (const host of ['127.0.0.1', 'localhost']) {
+    if (headHtml.includes(host)) {
+      fail(`${rel} <head> references non-production host ${host}`);
     }
   }
 

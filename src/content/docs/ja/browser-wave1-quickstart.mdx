@@ -1,0 +1,66 @@
+---
+title: Lensku Browser Wave 1 クイックスタート
+description: Linux x64 環境で Chromium 149 に 12 個の純粋 BSD パッチを適用・ビルドし、外部通信不要の 3 分ローカル検証を実行する手順です。
+locale: ja
+order: 10
+tool: browser
+draft: false
+updatedAt: "2026-12-27"
+---
+
+**Lensku Browser Wave 1** は [github.com/milesqi88/lensku-browser](https://github.com/milesqi88/lensku-browser) にて **Source Available** として公開されています。47 GB の Chromium ソース全体は含めず、固定バージョン向けの最小パッチ集、ビルドスクリプト、Python 製 Profile Manager、外部ネットワーク不要のローカル検証ツールのみを管理しています。
+
+> **Wave 1 の対象範囲**：対象ベースは **Chromium `149.0.7827.200`**（Linux Stable / x64 セルフビルド）です。Wave 1 にはビルド済みインストーラーは含まれません。標準ビルド設定はフリーコーデック（`proprietary_codecs=false`、`ffmpeg_branding="Chromium"`、`enable_widevine=false`）です。Lensku Browser は独立したプロジェクトであり、Google LLC および Google Chrome とは無関係です。
+
+## 収録カーネルパッチ（純粋 BSD-2 / BSD-3 の 12 件）
+
+Wave 1 の 12 パッチはいずれも BSD-2-Clause / BSD-3-Clause の Chromium/Blink ファイルのみを対象とし（LGPL ファイル 0 件）、各パッチは元のアップストリームライセンスに従います。
+
+| パッチ | 対象サーフェス | 動作概要 |
+|---|---|---|
+| `0001-fake-hardware-concurrency.patch` | `navigator.hardwareConcurrency` | メインスレッドと Worker で一貫した論理コア数を設定 |
+| `0002-forward-fp-switches-to-renderer.patch` | Renderer IPC | `--fp-*` スイッチをブラウザプロセスから Blink へ転送 |
+| `0003-canvas-fingerprint-noise.patch` | Canvas `toDataURL` | LSB 除去に耐性のある位置依存の疎な `±1` ノイズ |
+| `0004-webgl-renderer-vendor.patch` | WebGL ベンダー / レンダラー | `UNMASKED_VENDOR_WEBGL` と `UNMASKED_RENDERER_WEBGL` を制御 |
+| `0005-audio-fingerprint-noise.patch` | `AudioBuffer` | シード由来の冪等な時間領域ノイズ |
+| `0006-os-identity-spoof.patch` | OS / UA / UA-CH | HTTP `Sec-CH-UA*`、JS `userAgentData`、`navigator.platform` の単一ソース整合 |
+| `0007-webrtc-force-policy.patch` | WebRTC ICE | プロキシ外 UDP リークを防ぐ fail-closed 強制制御 |
+| `0008-headless-outerwindow-size.patch` | Headless ウィンドウ寸法 | ヘッドレス環境での `outerWidth / outerHeight === 0` を防止 |
+| `0010-getimagedata-noise.patch` | Canvas `getImageData` | `toDataURL` とピクセル単位で一致するノイズを適用 |
+| `0011-webgl-readpixels-noise.patch` | WebGL `readPixels` | フレームバッファ座標に整合した `±1` RGBA8 ノイズ |
+| `0012-analyser-frequency-noise.patch` | `AnalyserNode` | 周波数領域の float / byte API 間で一貫したノイズ |
+| `0017-canvas-toblob-noise.patch` | Canvas `toBlob` | `toBlob`・`toDataURL`・`getImageData` の 3 経路を完全一致 |
+
+## クイックスタート（Linux x64）
+
+```bash
+git clone https://github.com/milesqi88/lensku-browser.git
+cd lensku-browser
+
+# 1. 固定バージョン Chromium 149.0.7827.200 を取得
+bash scripts/pull-chromium.sh
+
+# 2. 12 個の純粋 BSD パッチを適用（冪等再実行に対応）
+bash scripts/apply-patches.sh ~/chromium/src
+
+# 3. フリーコーデック標準設定でビルド
+bash scripts/build.sh ~/chromium/src
+
+# 4. Python ツールを導入し、外部通信不要の 3 分ローカル検証を実行
+uv sync
+uv run python3 examples/local-verify/run_demo.py
+```
+
+## ローカル検証デモのチェック項目
+
+`examples/local-verify/run_demo.py` は `127.0.0.1` 上でローカルテストページ `probe.html` を配信し、2 つの分離プロファイル（`demo_win` / `demo_mac`）の比較と再起動テストを自動検証します：
+
+1. **分離性**：OS、コア数、WebGL、Canvas、Audio の各ハッシュがプロファイルごとに分離されていること。
+2. **再現性**：`demo_win` を再起動しても全フィンガープリントハッシュが一致すること。
+3. **内部整合性**：HTTP `Sec-CH-UA-Platform`・JS `userAgentData.platform`・`navigator.platform` の一致、Canvas 3 経路（`toDataURL` / `getImageData` / `toBlob`）のピクセル完全一致、`navigator.webdriver === false`。
+
+## ロードマップとライセンス境界
+
+- **Wave 2（予定）**：残りの環境パッチ（LGPL 分離済み `mouse_event.cc` を含む）、ヒューマンライク入力、ローカル WebUI、AI Agent 向け MCP サーバー。
+- **Wave 3（予定）**：クロスプラットフォーム WebGPU プロファイルおよびコンプライアンス確認済みバイナリ配布。
+- **ライセンス**：独自スクリプト、Python Profile Manager（`lensku_browser.py`、`src/`）および検証ツールには **Lensku Personal Use License 1.0**（Source Available：個人の非営利学習・実験は無料、組織・商用・独立配布は `hi@milesqi.com` まで事前連絡）が適用されます。`patches/` 配下のパッチはすべて元の BSD-2-Clause / BSD-3-Clause ライセンスに従います。

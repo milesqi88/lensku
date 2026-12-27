@@ -634,6 +634,11 @@ small {
   margin-top: 14px;
 }
 
+.card small.live {
+  color: #07644c;
+  font-weight: 600;
+}
+
 /* Subpage Docs & Tool Layout */
 .layout {
   display: grid;
@@ -785,6 +790,44 @@ article blockquote p {
   color: #3a5489;
   background: var(--wash);
   border-left: 2px solid #618cff;
+}
+
+.notice-live {
+  color: #075b45;
+  background: #edfbf6;
+  border-left-color: #16a37f;
+}
+
+article .tool-links {
+  margin: 26px 0 10px;
+}
+
+article table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0;
+  font-size: 0.94rem;
+  display: block;
+  overflow-x: auto;
+}
+
+article th,
+article td {
+  text-align: left;
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--edge);
+  vertical-align: top;
+}
+
+article th {
+  color: var(--ink);
+  font-weight: 600;
+  background: #f8faff;
+  white-space: nowrap;
+}
+
+article td {
+  color: var(--text);
 }
 
 article .actions {

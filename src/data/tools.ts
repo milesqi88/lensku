@@ -21,7 +21,11 @@ export interface ToolItem {
   keywords: string;
   category: string;
   showStateOnCard: boolean;
+  published?: boolean;
   repoUrl?: string;
+  quickstartSlug?: string;
+  versionLabel?: string;
+  operatingSystem?: string;
   copy: Record<Locale, ToolLocalizedCopy>;
 }
 
@@ -31,48 +35,53 @@ export const TOOLS: readonly ToolItem[] = [
     name: 'Lensku Browser',
     group: 1,
     tag: 'Chromium',
-    keywords: '指纹浏览器 Fingerprint browser ブラウザプロファイル Chromium · Profile',
+    keywords: '指纹浏览器 Fingerprint browser ブラウザプロファイル Chromium 149 Profile Wave 1 Source Available',
     category: 'BrowserApplication',
-    showStateOnCard: false,
+    showStateOnCard: true,
+    published: true,
+    repoUrl: 'https://github.com/milesqi88/lensku-browser',
+    quickstartSlug: 'docs/browser-wave1-quickstart',
+    versionLabel: 'Wave 1 (Chromium 149.0.7827.200)',
+    operatingSystem: 'Linux (x64, self-build)',
     copy: {
       en: {
-        sub: 'Fingerprint browser',
-        desc: 'Keep Chromium profiles, browser fingerprints and local storage separate for each task.',
+        sub: 'Fingerprint browser · Wave 1',
+        desc: 'Source-level Chromium 149 patch set and lease-enforced Profile Manager for isolated browser fingerprints.',
         detail:
-          'Cookies, cached data and browser settings can change what the same page shows. Keep separate profiles to return to each test environment.',
-        head: 'Test a multilingual page',
+          'Wave 1 publishes 12 pure-BSD Chromium 149.0.7827.200 kernel patches (OS/UA-CH, Canvas three-path noise, WebGL vendor/readPixels, Audio time/frequency noise, WebRTC fail-closed, headless geometry) together with the Python Profile Manager and a zero-network local verification suite for Linux x64 self-builds.',
+        head: 'Build and run the 3-minute local verification',
         steps: [
-          'Set a different preferred language in each of two test profiles.',
-          'Visit the same local page and compare its language and date format.',
-          'Save a language preference in one profile and check that it does not affect the other.',
+          'Clone milesqi88/lensku-browser and fetch pinned Chromium 149.0.7827.200 via scripts/pull-chromium.sh.',
+          'Apply the 12 pure-BSD patches with scripts/apply-patches.sh and build with free-codec defaults via scripts/build.sh.',
+          'Run uv run python3 examples/local-verify/run_demo.py to verify two isolated profiles against a local HTML probe (isolation, restart determinism, and HTTP/JS/Canvas consistency).',
         ],
-        state: 'Preparing for release',
+        state: 'Wave 1 available · Source Available (Linux x64 self-build)',
       },
       zh: {
-        sub: '指纹浏览器',
-        desc: '为不同任务创建隔离的 Chromium 档案，管理浏览器指纹与本地存储。',
+        sub: '指纹浏览器 · Wave 1 已发布',
+        desc: '基于 Chromium 149 的源码级指纹补丁集与独立 Profile 管理器，实现内核级一致的隔离浏览环境。',
         detail:
-          '在本地测试同一个网页时，已有的 Cookie、缓存和浏览器配置都可能改变结果。Browser 把每个测试环境保存在单独的档案中，方便随时回来对照。',
-        head: '测试自己的多语言页面',
+          'Wave 1 已以源码可见方式公开 12 个纯 BSD 内核补丁（覆盖 CPU 核心、OS/UA-CH、Canvas 三路径不可剥离噪声、WebGL 显卡与 readPixels、Audio 时频域噪声、WebRTC fail-closed、Headless 窗口几何），配套零依赖设备档案管理与 3 分钟零外网本地验收套件（Linux x64 自编译）。',
+        head: '编译并运行 3 分钟本地验收示例',
         steps: [
-          '准备两个独立的测试档案，分别设置不同的首选语言。',
-          '访问同一个本地页面，检查页面默认语言和日期格式。',
-          '在其中一个档案中保存语言偏好，确认另一个档案的结果保持不变。',
+          '克隆 milesqi88/lensku-browser 并执行 scripts/pull-chromium.sh 拉取锁定版本 Chromium 149.0.7827.200。',
+          '执行 scripts/apply-patches.sh 依次应用 12 个纯 BSD 补丁，使用 scripts/build.sh 按默认自由编解码器配置编译。',
+          '运行 uv run python3 examples/local-verify/run_demo.py，在本地静态测试页上自动验证双 Profile 隔离性、重启确定性与 HTTP/JS/Canvas 一致性。',
         ],
-        state: '准备发布',
+        state: 'Wave 1 已发布 · 源码可见（Linux x64 自编译）',
       },
       ja: {
-        sub: 'ブラウザプロファイル',
-        desc: 'Chromium のプロファイルごとにフィンガープリントとローカルストレージを分けて管理できます。',
+        sub: 'フィンガープリントブラウザ · Wave 1 公開中',
+        desc: 'Chromium 149 向けソースレベルパッチとプロファイル管理ツールで、環境ごとに一貫した分離プロファイルを構成できます。',
         detail:
-          '同じページでも、Cookie やキャッシュ、ブラウザの設定によって表示が変わることがあります。テスト環境を別々のプロファイルに保存すると、いつでも比較できます。',
-        head: '多言語ページの表示をテストする',
+          'Wave 1 では 12 個の純粋 BSD パッチ（OS/UA-CH、Canvas 3経路ノイズ、WebGL、Audio、WebRTC fail-closed、Headless ウィンドウ寸法）と Python 製 Profile Manager、外部ネットワーク不要のローカル検証スイートを Linux x64 セルフビルド向けに公開しています。',
+        head: 'ビルドして 3 分ローカル検証を実行する',
         steps: [
-          '独立したプロファイルを 2 つ用意し、優先言語をそれぞれ別に設定します。',
-          '同じローカルページを開き、言語と日付の表示を確認します。',
-          '片方だけで設定を保存し、もう片方に影響がないことを確認します。',
+          'milesqi88/lensku-browser をクローンし、scripts/pull-chromium.sh で Chromium 149.0.7827.200 を取得します。',
+          'scripts/apply-patches.sh で 12 個の純粋 BSD パッチを適用し、scripts/build.sh（フリーコーデック標準）でビルドします。',
+          'uv run python3 examples/local-verify/run_demo.py を実行し、ローカル HTML 上で 2 つのプロファイルの分離性・再起動一貫性・HTTP/JS/Canvas 整合性を自動検証します。',
         ],
-        state: '公開準備中',
+        state: 'Wave 1 公開中 · Source Available（Linux x64 セルフビルド）',
       },
     },
   },

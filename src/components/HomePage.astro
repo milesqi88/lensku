@@ -116,7 +116,7 @@ const dict = DICT[locale];
                 <h3>{tool.name}</h3>
               </div>
               <p>{copy.desc}</p>
-              {tool.showStateOnCard && <small>{copy.state}</small>}
+              {tool.showStateOnCard && <small class={tool.published ? 'live' : undefined}>{copy.state}</small>}
             </a>
           );
         })

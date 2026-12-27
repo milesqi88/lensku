@@ -21,7 +21,7 @@ export const GET: APIRoute = async () => {
     '## Core Tools',
     ...TOOLS.map(
       (tool) =>
-        `- [${tool.name}](${absoluteUrl(localePath('en', tool.id))}): ${tool.copy.en.desc} (${tool.copy.en.state})`,
+        `- [${tool.name}](${absoluteUrl(localePath('en', tool.id))}): ${tool.copy.en.desc} (${tool.copy.en.state}${tool.repoUrl ? `; Repo: ${tool.repoUrl}` : ''})`,
     ),
     '',
     '## Documentation & Policy',
