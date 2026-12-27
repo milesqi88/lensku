@@ -60,4 +60,4 @@ Set `PUBLIC_MEDIA_BASE_URL` (see `.env.example`) to point relative video paths (
 
 ## Development Note
 
-Architecture, design direction, and release decisions are human-directed, developed with AI-assisted engineering workflows and validated through automated typecheck, build, and SEO/link verification before publication.
+This project involves AI-assisted development. All builds and checks are verified before release.
