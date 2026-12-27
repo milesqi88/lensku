@@ -1,0 +1,76 @@
+---
+title: Lensku Lab Wave 1 クイックスタート
+description: 純粋な Chromium 149 ソースに 8 個の純粋 BSD 観察パッチを適用・ビルドし、オフラインの 3 分決定論的リプレイ検証を実行する手順です。
+locale: ja
+order: 20
+tool: lab
+draft: false
+updatedAt: "2026-12-27"
+---
+
+**Lensku Lab Wave 1** は [github.com/milesqi88/lensku-lab](https://github.com/milesqi88/lensku-lab) にて **Source Available** として公開されています。Blink および V8 エンジン層で **Web API テレメトリと決定論的リプレイ**を直接記録し、スイッチ未指定時はゼロオーバーヘッド、JS プロトタイプ層には一切フックを残しません。
+
+> **Wave 1 の対象範囲**：ベースは純粋なアップストリーム **Chromium `149.0.7827.200`**（Linux Stable / x64 セルフビルド・指紋パッチ非依存）です。Wave 1 にビルド済みバイナリは含まれません。標準ビルド設定はフリーコーデック（`proprietary_codecs=false`、`ffmpeg_branding="Chromium"`、`enable_widevine=false`）、Python ツールは **Python 3.11+ 標準ライブラリのみ（外部必須依存 0 件）** で動作します。Lensku Lab は独立プロジェクトであり、Google LLC および Google Chrome とは無関係です。
+
+## 収録エンジンパッチ（純粋 BSD-2 / BSD-3 の 8 件）
+
+Wave 1 の 8 パッチは Chromium / Blink / V8 の BSD-2-Clause / BSD-3-Clause ファイル 31 件のみを対象とし（LGPL 0 件）、各パッチは元のアップストリームライセンスに従います。
+
+| パッチ | スイッチ | 観察・リプレイ対象 |
+|---|---|---|
+| `0001-trace-common-core.patch` | `--lensku-trace-out`, `--lensku-trace-ctrl` | 共通 `O_APPEND` JSONL 出力と `.ctrl` エポック制御 |
+| `0002-trace-env-access.patch` | `--lensku-trace-env`, `--lensku-trace-env-stream` | WebIDL `bind_gen` 経由のホストインターフェース参照ログ |
+| `0003-trace-net-storage-bsd.patch` | `--lensku-trace-net`, `--lensku-trace-storage` | `fetch()`、双方向 `WebSocket` テキストフレーム、`localStorage` / `sessionStorage` |
+| `0004-trace-script-wasm-dump.patch` | `--lensku-trace-script` | 通常スクリプト、`eval()`、`new Function()`、Wasm バイト列の重複排除ダンプ |
+| `0005-trace-crypto-ipc-fpread.patch` | `--lensku-trace-crypto`, `--lensku-trace-ipc`, `--lensku-trace-readback` | `SubtleCrypto`、`window`/`Worker` `postMessage`、Canvas/WebGL 読戻し |
+| `0006-freeze-time-prng-bsd.patch` | `--lensku-freeze-time`, `--lensku-prng-seed`, `--lensku-trace-entropy` | `Date.now` / `performance.now` / `rAF` 固定時計と `Math.random` / `crypto` シード乱数 |
+| `0007-trace-json-codec-beacon.patch` | `--lensku-trace-json`, `--lensku-trace-codec` | V8 `JSON.stringify`/`parse`、`btoa`/`atob`、`TextEncoder`/`TextDecoder`、`sendBeacon` |
+| `0008-trace-env-values-absent-desc.patch` | `--lensku-trace-env-values` | V8 ホスト属性の返却値、未定義属性チェック（`exists=false`）、`getOwnPropertyDescriptor` |
+
+## クイックスタート（Linux x64）
+
+```bash
+git clone https://github.com/milesqi88/lensku-lab.git
+cd lensku-lab
+
+# 1. 純粋なアップストリーム Chromium 149.0.7827.200 を取得
+bash scripts/pull-chromium.sh
+
+# 2. 8 個の純粋 BSD 観察パッチを適用（冪等再実行に対応）
+bash scripts/apply-patches.sh ~/chromium/src
+
+# 3. フリーコーデック標準設定でビルド
+bash scripts/build.sh ~/chromium/src
+
+# 4. ビルドしたバイナリを指定してオフライン検証を実行
+export LENSKU_LAB_BIN=~/chromium/src/out/Default/chrome
+bash tools/check-build.sh
+python3 tools/test_wave1_tools.py
+python3 examples/local-observe/run_demo.py
+```
+
+## 観察スイッチ実行例
+
+```bash
+"$LENSKU_LAB_BIN" \
+  --lensku-trace-out=trace.jsonl \
+  --lensku-trace-ctrl=trace.ctrl \
+  --lensku-trace-env --lensku-trace-env-values \
+  --lensku-trace-net --lensku-trace-storage \
+  --lensku-trace-script=./scripts \
+  --lensku-trace-crypto --lensku-trace-ipc --lensku-trace-readback \
+  --lensku-trace-json --lensku-trace-codec \
+  --lensku-freeze-time=1700000000000+10 \
+  --lensku-prng-seed=replay-seed-1 --lensku-trace-entropy
+```
+
+## オフライン 3 分検証と標準ライブラリツール
+
+- **`examples/local-observe/run_demo.py`** は `127.0.0.1` 上でローカル HTTP + WebSocket テストページを起動し、同一の固定時計・PRNG シードで 2 回実行して **33 項目**（10 種類以上の JSONL イベントと完全一致リプレイ）を自動検証します。
+- **`lensku_lab.py`**（`src/session.py` / `src/payload_decoder.py` / `src/session_diff.py`）は Python 3.11+ 標準ライブラリのみでセッション管理、スキーマレスペイロード復号（Protobuf / gRPC / MsgPack / CBOR / JWT / gzip）、セッション差分比較、汎用ローカル JSON スナップショット出力を行います。
+
+## ロードマップとライセンス境界
+
+- **Wave 2（予定）**：独立した `patches/lgpl/`（`document.cc` / `xml_http_request.cc` / `event.cc` を `LGPL-2.0-or-later` 明示で分離）、デバッグ向けローカル上書きパッチ、MCP サーバー、`127.0.0.1` 限定ローカル WebUI。
+- **Wave 3（予定）**：`lensku-browser` や Lensku Runtime との任意連携およびビルド済みパッケージのコンプライアンス整備。
+- **ライセンス**：独自スクリプト・CLI・デコーダ・ドキュメントには **Lensku Personal Use License 1.0**（Source Available：個人の非営利学習・実験は無料、組織・商用・独立配布は `hi@milesqi.com` まで事前連絡）が適用されます。`patches/` 配下のパッチはすべて元の BSD-2-Clause / BSD-3-Clause ライセンスに従います。

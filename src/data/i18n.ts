@@ -72,7 +72,7 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     runLabel: 'Run code',
     gettingStarted: 'Getting started',
     docsIntro:
-      'Pick a task to see a worked example. Lensku Browser Wave 1 is now available as source-available patches and tooling; other modules are in preparation.',
+      'Pick a task to see a worked example. Lensku Browser Wave 1 and Lensku Lab Wave 1 are now available as source-available patches and tooling; other modules are in preparation.',
     workflowNotice: 'This example illustrates the planned workflow.',
     viewOnGithub: 'View repository on GitHub',
     quickstartGuide: 'Wave 1 Quickstart guide',
@@ -129,7 +129,7 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     readyText: '等待运行',
     runLabel: '运行代码',
     gettingStarted: '快速入门',
-    docsIntro: '按任务选择工具或查阅实战指南。Lensku Browser Wave 1 已以源码可见方式公开，其余模块正在分批整理发布。',
+    docsIntro: '按任务选择工具或查阅实战指南。Lensku Browser Wave 1 与 Lensku Lab Wave 1 已以源码可见方式公开，其余模块正在分批整理发布。',
     workflowNotice: '以上为使用场景示例。',
     viewOnGithub: '查看 GitHub 仓库',
     quickstartGuide: '查看 Wave 1 构建与验收指南',
@@ -187,7 +187,7 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     runLabel: '実行',
     gettingStarted: 'はじめに',
     docsIntro:
-      '目的に合ったツールやガイドをご覧ください。Lensku Browser Wave 1 は Source Available として公開中、その他のモジュールは順次公開準備中です。',
+      '目的に合ったツールやガイドをご覧ください。Lensku Browser Wave 1 および Lensku Lab Wave 1 は Source Available として公開中、その他のモジュールは順次公開準備中です。',
     workflowNotice: '上記は利用方法の一例です。',
     viewOnGithub: 'GitHub リポジトリを見る',
     quickstartGuide: 'Wave 1 クイックスタートを見る',
