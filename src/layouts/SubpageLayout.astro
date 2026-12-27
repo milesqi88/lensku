@@ -112,8 +112,8 @@ const hasToc = filteredToc.length > 0;
 
     {
       hasToc && (
-        <nav class="toc" aria-label="On this page">
-          <div class="toc-title">On this page</div>
+        <nav class="toc" aria-label={dict.tocHeading}>
+          <div class="toc-title">{dict.tocHeading}</div>
           {filteredToc.map((h) => (
             <a class={h.depth === 3 ? 'depth-3' : undefined} href={`#${h.slug}`}>
               {h.text}

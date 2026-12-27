@@ -40,6 +40,7 @@ export interface LocaleDictionary {
   licenseContactHeading: string;
   licenseContactIntro: string;
   moreDocsHeading: string;
+  tocHeading: string;
   videoPlayLabel: string;
 }
 
@@ -99,6 +100,7 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     licenseContactIntro:
       'For organizational use, commercial work, or standalone redistribution permission, contact us directly. Standard pricing is not published in advance; terms are arranged individually.',
     moreDocsHeading: 'Guides & tutorials',
+    tocHeading: 'On this page',
     videoPlayLabel: 'Play video',
   },
   zh: {
@@ -155,6 +157,7 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     licenseContactIntro:
       '如需组织内部使用、商业用途或独立发行授权，请直接邮件联系沟通。暂不公布统一标准报价，授权范围与条款按实际需求单独确认。',
     moreDocsHeading: '技术文档与视频讲解',
+    tocHeading: '本页目录',
     videoPlayLabel: '播放视频',
   },
   ja: {
@@ -212,6 +215,7 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     licenseContactIntro:
       '組織での利用、商用利用、または改変版の独立配布については、事前にメールでお問い合わせください。一律の定価は設けず、用途に応じて個別に条件をご案内します。',
     moreDocsHeading: 'ガイドと動画解説',
+    tocHeading: '目次',
     videoPlayLabel: '動画を再生',
   },
 };
