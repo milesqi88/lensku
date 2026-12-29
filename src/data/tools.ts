@@ -23,6 +23,7 @@ export interface ToolItem {
   showStateOnCard: boolean;
   published?: boolean;
   repoUrl?: string;
+  releaseUrl?: string;
   quickstartSlug?: string;
   versionLabel?: string;
   operatingSystem?: string;
@@ -40,48 +41,49 @@ export const TOOLS: readonly ToolItem[] = [
     showStateOnCard: true,
     published: true,
     repoUrl: 'https://github.com/milesqi88/lensku-browser',
+    releaseUrl: 'https://github.com/milesqi88/lensku-browser/releases/tag/v0.1.0',
     quickstartSlug: 'docs/browser-wave1-quickstart',
-    versionLabel: 'Wave 1 (Chromium 149.0.7827.200)',
+    versionLabel: 'v0.1.0 (Wave 1 · Chromium 149.0.7827.200)',
     operatingSystem: 'Linux (x64, self-build)',
     copy: {
       en: {
-        sub: 'Fingerprint browser · Wave 1',
+        sub: 'Fingerprint browser · v0.1.0 (Wave 1)',
         desc: 'Source-level Chromium 149 patch set and lease-enforced Profile Manager for isolated browser fingerprints.',
         detail:
-          'Wave 1 publishes 12 pure-BSD Chromium 149.0.7827.200 kernel patches (OS/UA-CH, Canvas three-path noise, WebGL vendor/readPixels, Audio time/frequency noise, WebRTC fail-closed, headless geometry) together with the Python Profile Manager and a zero-network local verification suite for Linux x64 self-builds.',
+          'Release v0.1.0 (Wave 1) publishes 12 pure-BSD Chromium 149.0.7827.200 kernel patches (OS/UA-CH, Canvas three-path noise, WebGL vendor/readPixels, Audio time/frequency noise, WebRTC fail-closed, headless geometry) together with the full-lifecycle Python Profile Manager (including profile update and host locale isolation), local HTTPS/JA3-JA4 detection lab (88/88 zero-fail/zero-warn verified), and a zero-network local verification suite (19/19 PASS) for Linux x64 self-builds.',
         head: 'Build and run the 3-minute local verification',
         steps: [
-          'Clone milesqi88/lensku-browser and fetch pinned Chromium 149.0.7827.200 via scripts/pull-chromium.sh.',
+          'Clone milesqi88/lensku-browser (or download Release v0.1.0) and fetch pinned Chromium 149.0.7827.200 via scripts/pull-chromium.sh.',
           'Apply the 12 pure-BSD patches with scripts/apply-patches.sh and build with free-codec defaults via scripts/build.sh.',
-          'Run uv run python3 examples/local-verify/run_demo.py to verify two isolated profiles against a local HTML probe (isolation, restart determinism, and HTTP/JS/Canvas consistency).',
+          'Run uv run python3 examples/local-verify/run_demo.py (19/19 checks) or launch tools/lab-server.py to verify 88/88 zero-fail/zero-warn isolation, restart determinism, and HTTP/JS/Canvas consistency locally.',
         ],
-        state: 'Wave 1 available · Source Available (Linux x64 self-build)',
+        state: 'v0.1.0 released · Source Available (Linux x64 self-build)',
       },
       zh: {
-        sub: '指纹浏览器 · Wave 1 已发布',
+        sub: '指纹浏览器 · v0.1.0（Wave 1 已发布）',
         desc: '基于 Chromium 149 的源码级指纹补丁集与独立 Profile 管理器，实现内核级一致的隔离浏览环境。',
         detail:
-          'Wave 1 已以源码可见方式公开 12 个纯 BSD 内核补丁（覆盖 CPU 核心、OS/UA-CH、Canvas 三路径不可剥离噪声、WebGL 显卡与 readPixels、Audio 时频域噪声、WebRTC fail-closed、Headless 窗口几何），配套零依赖设备档案管理与 3 分钟零外网本地验收套件（Linux x64 自编译）。',
+          'v0.1.0（Wave 1 正式版）已以源码可见方式公开 12 个纯 BSD 内核补丁（覆盖 CPU 核心、OS/UA-CH、Canvas 三路径不可剥离噪声、WebGL 显卡与 readPixels、Audio 时频域噪声、WebRTC fail-closed、Headless 窗口几何），配套全生命周期 Python Profile 管理器（含 update 子命令与宿主机语言环境隔离）、本地 HTTPS/TLS 检测实验室（实测 88/88 零失败零警告）与 3 分钟零外网本地验收套件（19/19 PASS，Linux x64 自编译）。',
         head: '编译并运行 3 分钟本地验收示例',
         steps: [
-          '克隆 milesqi88/lensku-browser 并执行 scripts/pull-chromium.sh 拉取锁定版本 Chromium 149.0.7827.200。',
+          '克隆 milesqi88/lensku-browser（或检出 v0.1.0 Release）并执行 scripts/pull-chromium.sh 拉取锁定版本 Chromium 149.0.7827.200。',
           '执行 scripts/apply-patches.sh 依次应用 12 个纯 BSD 补丁，使用 scripts/build.sh 按默认自由编解码器配置编译。',
-          '运行 uv run python3 examples/local-verify/run_demo.py，在本地静态测试页上自动验证双 Profile 隔离性、重启确定性与 HTTP/JS/Canvas 一致性。',
+          '运行 uv run python3 examples/local-verify/run_demo.py（19/19 断言）或启动 tools/lab-server.py 打开本地检测页，验证 88/88 零失败零警告的双 Profile 隔离性、重启确定性与 HTTP/JS/Canvas 一致性。',
         ],
-        state: 'Wave 1 已发布 · 源码可见（Linux x64 自编译）',
+        state: 'v0.1.0 已发布 · 源码可见（Linux x64 自编译）',
       },
       ja: {
-        sub: 'フィンガープリントブラウザ · Wave 1 公開中',
+        sub: 'フィンガープリントブラウザ · v0.1.0（Wave 1 公開中）',
         desc: 'Chromium 149 向けソースレベルパッチとプロファイル管理ツールで、環境ごとに一貫した分離プロファイルを構成できます。',
         detail:
-          'Wave 1 では 12 個の純粋 BSD パッチ（OS/UA-CH、Canvas 3経路ノイズ、WebGL、Audio、WebRTC fail-closed、Headless ウィンドウ寸法）と Python 製 Profile Manager、外部ネットワーク不要のローカル検証スイートを Linux x64 セルフビルド向けに公開しています。',
+          'v0.1.0（Wave 1 正式リリース）では 12 個の純粋 BSD パッチ（OS/UA-CH、Canvas 3経路ノイズ、WebGL、Audio、WebRTC fail-closed、Headless ウィンドウ寸法）に加え、update サブコマンドとホスト locale 分離を備えた Python 製 Profile Manager、ローカル HTTPS/TLS 検出ラボ（実測 88/88 fails=0 warns=0）、外部ネットワーク不要のローカル検証スイート（19/19 PASS）を Linux x64 セルフビルド向けに公開しています。',
         head: 'ビルドして 3 分ローカル検証を実行する',
         steps: [
-          'milesqi88/lensku-browser をクローンし、scripts/pull-chromium.sh で Chromium 149.0.7827.200 を取得します。',
+          'milesqi88/lensku-browser（または Release v0.1.0）を取得し、scripts/pull-chromium.sh で Chromium 149.0.7827.200 を取得します。',
           'scripts/apply-patches.sh で 12 個の純粋 BSD パッチを適用し、scripts/build.sh（フリーコーデック標準）でビルドします。',
-          'uv run python3 examples/local-verify/run_demo.py を実行し、ローカル HTML 上で 2 つのプロファイルの分離性・再起動一貫性・HTTP/JS/Canvas 整合性を自動検証します。',
+          'uv run python3 examples/local-verify/run_demo.py（19/19 アサーション）または tools/lab-server.py を実行し、ローカル環境で 88/88 ゼロエラーのプロファイル分離性・再起動一貫性・HTTP/JS/Canvas 整合性を検証します。',
         ],
-        state: 'Wave 1 公開中 · Source Available（Linux x64 セルフビルド）',
+        state: 'v0.1.0 公開中 · Source Available（Linux x64 セルフビルド）',
       },
     },
   },

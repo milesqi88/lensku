@@ -322,38 +322,596 @@ h1 em {
 }
 
 .mascot {
-  pointer-events: none;
+  display: block;
+  gap: 0;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  --owl-patrol-x: 0px;
+  --owl-walk-ms: 1000ms;
+  --owl-look-x: 0px;
+  --owl-look-y: 0px;
   position: absolute;
-  right: 6.5%;
-  bottom: calc(100% - 5px);
-  width: 88px;
-  z-index: 2;
+  right: 4.5%;
+  bottom: calc(100% - 11px);
+  width: 112px;
+  z-index: 3;
+  transform: translateX(var(--owl-patrol-x));
+  transition: transform var(--owl-walk-ms) linear;
   transform-origin: center bottom;
 }
 
-.mascot img {
+.mascot:focus-visible {
+  outline: 3px solid #7d90ff;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.mascot-lost {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: 126px;
+  transform: none;
+  transition: none;
+}
+
+.not-found-owl {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.owl-stage {
+  display: block;
+  transform-origin: center 88%;
+  will-change: transform;
+}
+
+.owl-svg {
+  display: block;
   width: 100%;
   height: auto;
-  clip-path: polygon(0 0, 88% 0, 88% 28%, 93% 38%, 93% 65%, 87% 72%, 87% 82%, 76% 93%, 75% 100%, 0 100%);
+  overflow: visible;
+  filter: drop-shadow(0 2px 0 rgba(4, 11, 60, 0.1));
 }
 
-.mascot.hop {
-  animation: hop 0.5s ease-out;
+.owl-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 50%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(36, 48, 83, 0.16);
+  transform: translateX(-50%) scale(1);
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  pointer-events: none;
 }
 
-@keyframes hop {
+.mascot-lost .owl-shadow {
+  bottom: 2px;
+}
+
+/* Eye layers & smooth cursor pupil tracking */
+.owl-pupils {
+  transform: translate(var(--owl-look-x), var(--owl-look-y));
+  transition: transform 0.14s ease-out;
+}
+
+.owl-eyes-blink,
+.owl-eyes-happy,
+.owl-eyes-sleep {
+  display: none;
+}
+
+.mascot.is-blinking .owl-eyes-open {
+  display: none;
+}
+.mascot.is-blinking .owl-eyes-blink {
+  display: inline;
+}
+
+.mascot.is-happy .owl-eyes-open,
+.mascot.is-happy .owl-eyes-blink {
+  display: none;
+}
+.mascot.is-happy .owl-eyes-happy {
+  display: inline;
+}
+
+.mascot.is-sleeping .owl-eyes-open,
+.mascot.is-sleeping .owl-eyes-blink,
+.mascot.is-sleeping .owl-eyes-happy {
+  display: none;
+}
+.mascot.is-sleeping .owl-eyes-sleep {
+  display: inline;
+}
+
+/* Wing, foot, and beak pivots inside SVG coordinate space (39x41 body) */
+.owl-wing-l {
+  transform-origin: 7px 30px;
+}
+.owl-wing-r {
+  transform-origin: 32px 30px;
+}
+.owl-foot-l {
+  transform-origin: 14px 37px;
+}
+.owl-foot-r {
+  transform-origin: 24px 37px;
+}
+.owl-beak {
+  transform-origin: 19px 24px;
+}
+
+/* Pixel emote bubble */
+.owl-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  transform: translate(-50%, 6px) scale(0.86);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 3px 8px;
+  border: 2px solid #040b3c;
+  border-radius: 7px;
+  background: #fff;
+  color: #040b3c;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+  box-shadow: 2px 2px 0 rgba(36, 48, 83, 0.25);
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 4;
+}
+
+.owl-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 6px;
+  height: 6px;
+  background: #fff;
+  border-right: 2px solid #040b3c;
+  border-bottom: 2px solid #040b3c;
+  transform: translate(-50%, -3px) rotate(45deg);
+}
+
+.owl-bubble.show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+/* On the hero console perch, place the bubble to the upper-left sky so it never clips under the sticky header */
+.mascot-perch .owl-bubble {
+  left: auto;
+  bottom: auto;
+  right: calc(100% - 8px);
+  top: 12px;
+  transform: translate(6px, 0) scale(0.86);
+}
+
+.mascot-perch .owl-bubble::after {
+  left: 100%;
+  top: 50%;
+  border-right: 2px solid #040b3c;
+  border-top: 2px solid #040b3c;
+  border-bottom: 0;
+  transform: translate(-3px, -50%) rotate(45deg);
+}
+
+.mascot-perch .owl-bubble.show {
+  transform: translate(0, 0) scale(1);
+}
+
+/* Floating zZz when sleeping */
+.owl-zzz {
+  position: absolute;
+  right: 8%;
+  top: -10px;
+  display: flex;
+  gap: 1px;
+  pointer-events: none;
+  opacity: 0;
+  font-family: var(--mono);
+  font-weight: 800;
+  color: #3046fa;
+  text-shadow: 1px 1px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff;
+}
+
+.owl-zzz i {
+  font-style: normal;
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.owl-zzz i:nth-child(2) {
+  font-size: 0.85rem;
+}
+
+.owl-zzz i:nth-child(3) {
+  font-size: 0.96rem;
+}
+
+.mascot.is-sleeping .owl-zzz {
+  opacity: 1;
+}
+
+.mascot.is-sleeping .owl-zzz i:nth-child(1) {
+  animation: owl-zzz-float 2.2s ease-in-out infinite;
+}
+.mascot.is-sleeping .owl-zzz i:nth-child(2) {
+  animation: owl-zzz-float 2.2s ease-in-out 0.45s infinite;
+}
+.mascot.is-sleeping .owl-zzz i:nth-child(3) {
+  animation: owl-zzz-float 2.2s ease-in-out 0.9s infinite;
+}
+
+.mascot.is-sleeping .owl-stage {
+  animation: owl-sleep-breathe 2.8s ease-in-out infinite;
+}
+
+/* Hover gentle perk */
+@media (hover: hover) {
+  .mascot:not(.is-sleeping):not(.is-walking):hover .owl-stage {
+    transform: translateY(-2px);
+    transition: transform 0.16s ease;
+  }
+}
+
+/* Walking / patrol */
+.mascot.is-walking .owl-stage {
+  animation: owl-walk-bob 0.34s ease-in-out infinite;
+}
+.mascot.is-walking .owl-foot-l {
+  animation: owl-foot-step 0.34s steps(2, end) infinite;
+}
+.mascot.is-walking .owl-foot-r {
+  animation: owl-foot-step 0.34s steps(2, end) 0.17s infinite;
+}
+
+/* Celebrate (Run code) & Happy click */
+.mascot.act-celebrate .owl-stage,
+.mascot.act-happy .owl-stage {
+  animation: owl-hop 0.64s ease-out;
+}
+.mascot.act-celebrate .owl-wing-l,
+.mascot.act-happy .owl-wing-l {
+  animation: owl-flap-l 0.22s ease-in-out 3;
+}
+.mascot.act-celebrate .owl-wing-r,
+.mascot.act-happy .owl-wing-r {
+  animation: owl-flap-r 0.22s ease-in-out 3;
+}
+.mascot.act-celebrate .owl-shadow,
+.mascot.act-happy .owl-shadow {
+  animation: owl-shadow-hop 0.64s ease-out;
+}
+.mascot.act-happy .owl-beak,
+.mascot.act-celebrate .owl-beak {
+  animation: owl-chirp 0.24s ease-in-out 2;
+}
+
+/* Cheer (joyful double wave + bounce) */
+.mascot.act-cheer .owl-stage {
+  animation: owl-cheer 0.68s ease-in-out;
+}
+.mascot.act-cheer .owl-wing-l {
+  animation: owl-flap-l 0.18s ease-in-out 3;
+}
+.mascot.act-cheer .owl-wing-r {
+  animation: owl-flap-r 0.18s ease-in-out 3;
+}
+
+/* Curious head tilts */
+.mascot.act-tilt-l .owl-stage {
+  animation: owl-tilt-l 0.94s ease-in-out;
+}
+.mascot.act-tilt-r .owl-stage {
+  animation: owl-tilt-r 0.94s ease-in-out;
+}
+
+/* Peek down at code when switching files */
+.mascot.act-peek .owl-stage {
+  animation: owl-peek 0.74s ease-in-out;
+}
+
+/* Nod when copying code */
+.mascot.act-nod .owl-stage {
+  animation: owl-nod 0.52s ease-in-out;
+}
+.mascot.act-nod .owl-wing-r {
+  animation: owl-flap-r 0.24s ease-in-out 2;
+}
+
+/* Feather ruffle */
+.mascot.act-ruffle .owl-stage {
+  animation: owl-ruffle 0.5s ease-in-out;
+}
+.mascot.act-ruffle .owl-wing-l {
+  animation: owl-flap-l 0.16s ease-in-out 3;
+}
+.mascot.act-ruffle .owl-wing-r {
+  animation: owl-flap-r 0.16s ease-in-out 3;
+}
+
+/* Wake up jump */
+.mascot.act-wake .owl-stage {
+  animation: owl-wake 0.42s ease-out;
+}
+.mascot.act-wake .owl-wing-l {
+  animation: owl-flap-l 0.18s ease-out 2;
+}
+.mascot.act-wake .owl-wing-r {
+  animation: owl-flap-r 0.18s ease-out 2;
+}
+
+/* Rapid-click Hover-Fly Easter Egg */
+.mascot.act-fly .owl-stage {
+  animation: owl-fly 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mascot.act-fly .owl-wing-l {
+  animation: owl-flap-l 0.11s ease-in-out 11;
+}
+.mascot.act-fly .owl-wing-r {
+  animation: owl-flap-r 0.11s ease-in-out 11;
+}
+.mascot.act-fly .owl-shadow {
+  animation: owl-shadow-fly 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mascot.act-fly .owl-foot-l,
+.mascot.act-fly .owl-foot-r {
+  animation: owl-feet-tuck 1.4s ease-in-out;
+}
+
+@keyframes owl-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  16% {
+    transform: translateY(2px) scale(1.09, 0.89);
+  }
+  48% {
+    transform: translateY(-19px) scale(0.96, 1.06);
+  }
+  78% {
+    transform: translateY(1px) scale(1.05, 0.94);
+  }
+}
+
+@keyframes owl-shadow-hop {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+  48% {
+    transform: translateX(-50%) scale(0.58);
+    opacity: 0.4;
+  }
+}
+
+@keyframes owl-fly {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  10% {
+    transform: translateY(2px) scale(1.1, 0.88);
+  }
+  28% {
+    transform: translateY(-24px) rotate(-3deg) scale(0.98, 1.04);
+  }
+  46% {
+    transform: translateY(-28px) rotate(3deg) scale(1, 1.02);
+  }
+  64% {
+    transform: translateY(-23px) rotate(-2deg) scale(1, 1.02);
+  }
+  86% {
+    transform: translateY(2px) scale(1.08, 0.91);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes owl-shadow-fly {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+  28%,
+  66% {
+    transform: translateX(-50%) scale(0.38);
+    opacity: 0.25;
+  }
+}
+
+@keyframes owl-feet-tuck {
   0%,
   100% {
     transform: translateY(0);
   }
-  18% {
-    transform: scale(1.09, 0.89);
+  22%,
+  72% {
+    transform: translateY(-2px);
   }
-  50% {
-    transform: translateY(-16px) scale(0.97, 1.05);
+}
+
+@keyframes owl-cheer {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  22% {
+    transform: translateY(-10px) rotate(-8deg);
+  }
+  52% {
+    transform: translateY(-12px) rotate(8deg);
   }
   80% {
-    transform: scale(1.06, 0.94);
+    transform: translateY(1px) rotate(-2deg) scale(1.04, 0.95);
+  }
+}
+
+@keyframes owl-tilt-l {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  22%,
+  72% {
+    transform: rotate(-11deg) translateY(-1px);
+  }
+}
+
+@keyframes owl-tilt-r {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  22%,
+  72% {
+    transform: rotate(11deg) translateY(-1px);
+  }
+}
+
+@keyframes owl-peek {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  25%,
+  68% {
+    transform: translateY(2px) rotate(-7deg) scale(1.02, 0.97);
+  }
+}
+
+@keyframes owl-nod {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  30% {
+    transform: translateY(3px) scale(1.04, 0.94);
+  }
+  58% {
+    transform: translateY(-3px) scale(0.99, 1.02);
+  }
+  82% {
+    transform: translateY(2px) scale(1.02, 0.97);
+  }
+}
+
+@keyframes owl-ruffle {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  20% {
+    transform: translateX(-2px) rotate(-4deg) scale(1.04, 0.97);
+  }
+  45% {
+    transform: translateX(2px) rotate(4deg) scale(1.05, 0.96);
+  }
+  70% {
+    transform: translateX(-1px) rotate(-3deg);
+  }
+}
+
+@keyframes owl-wake {
+  0% {
+    transform: translateY(2px) scale(1.06, 0.93);
+  }
+  45% {
+    transform: translateY(-10px) scale(0.97, 1.05);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes owl-walk-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(3deg);
+  }
+}
+
+@keyframes owl-foot-step {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.4px);
+  }
+}
+
+@keyframes owl-flap-l {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(34deg) translate(-1px, -2px);
+  }
+}
+
+@keyframes owl-flap-r {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-34deg) translate(1px, -2px);
+  }
+}
+
+@keyframes owl-chirp {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.22);
+  }
+}
+
+@keyframes owl-sleep-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(1.5px) scale(1.03, 0.96);
+  }
+}
+
+@keyframes owl-zzz-float {
+  0% {
+    transform: translate(0, 6px) scale(0.75);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(6px, -14px) scale(1.08);
+    opacity: 0;
   }
 }
 
@@ -1171,7 +1729,7 @@ footer small {
     padding: 0 15px;
   }
   .mascot {
-    width: 80px;
+    width: 102px;
   }
 }
 
@@ -1266,7 +1824,7 @@ footer small {
     width: min(100%, 490px);
   }
   .mascot {
-    width: 72px;
+    width: 92px;
   }
   .block {
     padding: 42px 0 60px;
@@ -1336,7 +1894,7 @@ footer small {
     padding-bottom: 134px;
   }
   .mascot {
-    width: 63px;
+    width: 80px;
   }
   .toolbar {
     height: 46px;

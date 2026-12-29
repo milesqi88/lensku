@@ -34,7 +34,9 @@ export interface LocaleDictionary {
   docsIntro: string;
   workflowNotice: string;
   viewOnGithub: string;
+  latestRelease: string;
   quickstartGuide: string;
+  owlLabel: string;
   licenseIntro: string;
   licenseTerms: LicenseTerm[];
   licenseContactHeading: string;
@@ -75,7 +77,9 @@ export const DICT: Record<Locale, LocaleDictionary> = {
       'Pick a task to see a worked example. Lensku Browser Wave 1 and Lensku Lab Wave 1 are now available as source-available patches and tooling; other modules are in preparation.',
     workflowNotice: 'This example illustrates the planned workflow.',
     viewOnGithub: 'View repository on GitHub',
+    latestRelease: 'Release v0.1.0',
     quickstartGuide: 'Wave 1 Quickstart guide',
+    owlLabel: 'Lensku pixel owl — click to interact',
     licenseIntro:
       'Lensku is preparing a source-available release. These proposed terms cover original Lensku code. Check the license included with each release for the exact terms.',
     licenseTerms: [
@@ -132,7 +136,9 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     docsIntro: '按任务选择工具或查阅实战指南。Lensku Browser Wave 1 与 Lensku Lab Wave 1 已以源码可见方式公开，其余模块正在分批整理发布。',
     workflowNotice: '以上为使用场景示例。',
     viewOnGithub: '查看 GitHub 仓库',
+    latestRelease: '查看 v0.1.0 发行版',
     quickstartGuide: '查看 Wave 1 构建与验收指南',
+    owlLabel: 'Lensku 像素猫头鹰 — 点击互动',
     licenseIntro:
       'Lensku 计划以源码可见的方式发布。以下是自研代码的拟定使用范围，具体条款以各版本附带的许可文件为准。',
     licenseTerms: [
@@ -190,7 +196,9 @@ export const DICT: Record<Locale, LocaleDictionary> = {
       '目的に合ったツールやガイドをご覧ください。Lensku Browser Wave 1 および Lensku Lab Wave 1 は Source Available として公開中、その他のモジュールは順次公開準備中です。',
     workflowNotice: '上記は利用方法の一例です。',
     viewOnGithub: 'GitHub リポジトリを見る',
+    latestRelease: 'リリース v0.1.0',
     quickstartGuide: 'Wave 1 クイックスタートを見る',
+    owlLabel: 'Lensku ピクセルフクロウ — クリックして遊ぶ',
     licenseIntro:
       'Lensku はソースコードの公開を準備しています。以下は独自コードに適用する予定の条件です。正式な内容は各リリースに同梱するライセンスをご確認ください。',
     licenseTerms: [

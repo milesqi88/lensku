@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from './Icon.astro';
 import PixelIcon from './PixelIcon.astro';
+import PixelOwl from './PixelOwl.astro';
 import { DICT } from '../data/i18n';
 import { localePath, type Locale } from '../data/site';
 import { TOOLS } from '../data/tools';
@@ -45,9 +46,7 @@ const dict = DICT[locale];
       </div>
 
       <section id="play" tabindex="-1" aria-label={dict.navPlay}>
-        <div class="mascot" aria-hidden="true">
-          <img src="/perch.webp" alt="" width="88" height="88" />
-        </div>
+        <PixelOwl mode="perch" label={dict.owlLabel} />
         <div class="console">
           <div class="toolbar">
             <div class="lights" aria-hidden="true">

@@ -34,12 +34,18 @@ const copy = tool.copy[locale];
   <p>{copy.detail}</p>
 
   {
-    (tool.repoUrl || tool.quickstartSlug) && (
+    (tool.repoUrl || tool.releaseUrl || tool.quickstartSlug) && (
       <div class="actions tool-links">
         {tool.repoUrl && (
           <a class="btn primary" href={tool.repoUrl} target="_blank" rel="noopener">
             <Icon name="github" size={18} />
             {dict.viewOnGithub}
+          </a>
+        )}
+        {tool.releaseUrl && (
+          <a class="btn" href={tool.releaseUrl} target="_blank" rel="noopener">
+            <Icon name="check" size={16} />
+            {dict.latestRelease}
           </a>
         )}
         {tool.quickstartSlug && (

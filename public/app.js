@@ -51,6 +51,343 @@ for (const b of all('[data-group]')) {
   };
 }
 
+// Interactive Pixel Owl Mascot controller (perch on Hero console + lost owl on 404)
+function createOwlController(el) {
+  const mode = el.dataset.owl || 'perch';
+  const bubble = el.querySelector('.owl-bubble');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const ACTION_CLASSES = [
+    'act-hop',
+    'act-celebrate',
+    'act-happy',
+    'act-tilt-l',
+    'act-tilt-r',
+    'act-peek',
+    'act-nod',
+    'act-cheer',
+    'act-fly',
+    'act-wake',
+    'act-ruffle',
+    'is-walking',
+  ];
+
+  let busy = false;
+  let sleeping = false;
+  let patrolX = 0;
+  let actionToken = 0;
+  let actionTimer = null;
+  let bubbleTimer = null;
+  let blinkTimer = null;
+  let idleTimer = null;
+  let sleepTimer = null;
+  let clickTimes = [];
+  let clickIdx = 0;
+  let lookRaf = null;
+  let pendingPointer = null;
+
+  function setLook(x, y) {
+    el.style.setProperty('--owl-look-x', `${x.toFixed(2)}px`);
+    el.style.setProperty('--owl-look-y', `${y.toFixed(2)}px`);
+  }
+
+  function showBubble(text, ms = 1400) {
+    if (!bubble || !text) return;
+    clearTimeout(bubbleTimer);
+    bubble.textContent = text;
+    bubble.classList.add('show');
+    bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms);
+  }
+
+  function clearActions() {
+    clearTimeout(actionTimer);
+    for (const cls of ACTION_CLASSES) el.classList.remove(cls);
+    el.classList.remove('is-happy');
+  }
+
+  function resetSleepTimer() {
+    if (reducedMotion || mode !== 'perch') return;
+    clearTimeout(sleepTimer);
+    sleepTimer = setTimeout(enterSleep, 20000);
+  }
+
+  function enterSleep() {
+    if (busy || document.hidden || reducedMotion) return;
+    sleeping = true;
+    clearActions();
+    el.classList.remove('is-blinking');
+    el.classList.add('is-sleeping');
+    setLook(0, 0);
+  }
+
+  function wakeUp(silent = false) {
+    if (!sleeping) {
+      resetSleepTimer();
+      return;
+    }
+    sleeping = false;
+    el.classList.remove('is-sleeping');
+    resetSleepTimer();
+    if (!silent && !reducedMotion) {
+      playAction('act-wake', 460, { bubbleText: '?!', bubbleMs: 850 });
+    }
+  }
+
+  function doBlink(forceDouble = false) {
+    if (sleeping || el.classList.contains('is-happy') || reducedMotion) return;
+    el.classList.add('is-blinking');
+    setTimeout(() => {
+      el.classList.remove('is-blinking');
+      if (forceDouble && !sleeping) {
+        setTimeout(() => {
+          if (sleeping || el.classList.contains('is-happy')) return;
+          el.classList.add('is-blinking');
+          setTimeout(() => el.classList.remove('is-blinking'), 115);
+        }, 110);
+      }
+    }, 125);
+  }
+
+  function scheduleBlink() {
+    if (reducedMotion) return;
+    clearTimeout(blinkTimer);
+    blinkTimer = setTimeout(() => {
+      if (!document.hidden && !sleeping && !busy) {
+        doBlink(Math.random() < 0.26);
+      }
+      scheduleBlink();
+    }, 2800 + Math.random() * 3400);
+  }
+
+  function playAction(cls, duration, opts = {}) {
+    if (sleeping) {
+      sleeping = false;
+      el.classList.remove('is-sleeping');
+    }
+    resetSleepTimer();
+    if (opts.bubbleText) showBubble(opts.bubbleText, opts.bubbleMs || Math.max(duration, 1200));
+    if (reducedMotion) return;
+
+    clearActions();
+    const token = ++actionToken;
+    busy = true;
+    if (opts.happy) el.classList.add('is-happy');
+    if (opts.look) setLook(opts.look[0], opts.look[1]);
+
+    // Reflow frame so repeated clicks restart CSS keyframes reliably
+    requestAnimationFrame(() => {
+      if (token !== actionToken) return;
+      requestAnimationFrame(() => {
+        if (token !== actionToken) return;
+        el.classList.add(cls);
+      });
+    });
+
+    actionTimer = setTimeout(() => {
+      if (token !== actionToken) return;
+      el.classList.remove(cls);
+      if (opts.happy) el.classList.remove('is-happy');
+      if (opts.look) setLook(0, 0);
+      busy = false;
+    }, duration + 40);
+  }
+
+  function doPatrol() {
+    if (busy || sleeping || reducedMotion || mode !== 'perch') return;
+    const play = el.closest('#play');
+    if (!play) return;
+    const maxShift = Math.min(110, Math.max(24, Math.floor(play.clientWidth * 0.26)));
+    // Choose a target offset distinct enough from current patrolX (negative = left along console edge)
+    let target = -Math.round(Math.random() * maxShift);
+    if (Math.abs(target - patrolX) < 18) {
+      target = patrolX < -maxShift / 2 ? 0 : -Math.round(maxShift * 0.72);
+    }
+    const delta = target - patrolX;
+    const duration = Math.min(1800, Math.max(700, Math.round(Math.abs(delta) * 14)));
+
+    busy = true;
+    setLook(delta < 0 ? -2.0 : 2.0, 0.2);
+    el.style.setProperty('--owl-walk-ms', `${duration}ms`);
+    el.classList.add('is-walking');
+    patrolX = target;
+    requestAnimationFrame(() => {
+      el.style.setProperty('--owl-patrol-x', `${patrolX}px`);
+    });
+
+    actionTimer = setTimeout(() => {
+      el.classList.remove('is-walking');
+      setLook(0, 0);
+      busy = false;
+      setTimeout(() => doBlink(false), 180);
+    }, duration + 60);
+  }
+
+  function doGlance() {
+    if (busy || sleeping || reducedMotion) return;
+    busy = true;
+    const dir = Math.random() < 0.5 ? -1 : 1;
+    setLook(dir * 2.1, -0.3);
+    actionTimer = setTimeout(() => {
+      setLook(-dir * 1.9, 0.2);
+      actionTimer = setTimeout(() => {
+        setLook(0, 0);
+        busy = false;
+      }, 650);
+    }, 700);
+  }
+
+  function scheduleIdle() {
+    if (reducedMotion) return;
+    clearTimeout(idleTimer);
+    const delay = mode === 'lost' ? 3200 + Math.random() * 2400 : 5400 + Math.random() * 3800;
+    idleTimer = setTimeout(() => {
+      if (!document.hidden && !sleeping && !busy) {
+        const r = Math.random();
+        if (mode === 'lost') {
+          if (r < 0.38) {
+            playAction('act-tilt-l', 1100, { look: [-2.0, -0.2], bubbleText: '404?', bubbleMs: 1200 });
+          } else if (r < 0.72) {
+            playAction('act-tilt-r', 1100, { look: [2.0, -0.2], bubbleText: '?!', bubbleMs: 1000 });
+          } else {
+            doGlance();
+          }
+        } else {
+          if (r < 0.34) {
+            doPatrol();
+          } else if (r < 0.58) {
+            const left = Math.random() < 0.5;
+            playAction(left ? 'act-tilt-l' : 'act-tilt-r', 980, {
+              look: [left ? -1.8 : 1.8, -0.3],
+            });
+          } else if (r < 0.8) {
+            doGlance();
+          } else {
+            playAction('act-ruffle', 560);
+          }
+        }
+      }
+      scheduleIdle();
+    }, delay);
+  }
+
+  // Click / Pet interaction + Rapid-Click Fly Easter Egg
+  const PET_BUBBLES = ['hoot!', '♪', '200 OK', '<3', '✨'];
+  el.addEventListener('click', () => {
+    const now = Date.now();
+    clickTimes = clickTimes.filter((t) => now - t < 1800);
+    clickTimes.push(now);
+
+    if (sleeping) {
+      wakeUp(false);
+      return;
+    }
+
+    if (clickTimes.length >= 4) {
+      clickTimes = [];
+      playAction('act-fly', 1450, {
+        happy: true,
+        bubbleText: mode === 'lost' ? 'found me!' : 'wheee!',
+        bubbleMs: 1450,
+      });
+      return;
+    }
+
+    const pick = clickIdx++ % 3;
+    if (pick === 0) {
+      const msg =
+        mode === 'lost'
+          ? 'home →'
+          : PET_BUBBLES[Math.floor(Math.random() * PET_BUBBLES.length)];
+      playAction('act-happy', 680, { happy: true, bubbleText: msg, bubbleMs: 1250 });
+    } else if (pick === 1) {
+      const left = Math.random() < 0.5;
+      playAction(left ? 'act-tilt-l' : 'act-tilt-r', 920, {
+        look: [left ? -2.0 : 2.0, -0.4],
+        bubbleText: mode === 'lost' ? '404?' : 'hoot?',
+        bubbleMs: 1100,
+      });
+    } else {
+      playAction('act-cheer', 720, {
+        happy: true,
+        bubbleText: mode === 'lost' ? 'hoot!' : '200 OK',
+        bubbleMs: 1250,
+      });
+    }
+  });
+
+  // Subtle cursor eye tracking (desktop fine-pointer only)
+  if (finePointer && !reducedMotion) {
+    const scope = el.closest('.hero') || el.closest('.not-found') || document;
+    scope.addEventListener(
+      'pointermove',
+      (e) => {
+        if (sleeping) {
+          wakeUp(false);
+          return;
+        }
+        resetSleepTimer();
+        if (busy) return;
+        pendingPointer = { x: e.clientX, y: e.clientY };
+        if (lookRaf) return;
+        lookRaf = requestAnimationFrame(() => {
+          lookRaf = null;
+          if (!pendingPointer || busy || sleeping) return;
+          const rect = el.getBoundingClientRect();
+          const cx = rect.left + rect.width * 0.5;
+          const cy = rect.top + rect.height * 0.44;
+          const dx = pendingPointer.x - cx;
+          const dy = pendingPointer.y - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 520) {
+            setLook(0, 0);
+            return;
+          }
+          const scale = Math.min(1, dist / 140);
+          const nx = (dx / (dist || 1)) * 2.2 * scale;
+          const ny = (dy / (dist || 1)) * 1.5 * scale;
+          setLook(nx, ny);
+        });
+      },
+      { passive: true },
+    );
+  }
+
+  // Wake on keyboard / scroll interaction inside page
+  if (!reducedMotion && mode === 'perch') {
+    window.addEventListener(
+      'keydown',
+      () => {
+        if (sleeping) wakeUp(true);
+        else resetSleepTimer();
+      },
+      { passive: true },
+    );
+  }
+
+  scheduleBlink();
+  scheduleIdle();
+  resetSleepTimer();
+
+  return {
+    celebrate(text = '200 OK') {
+      playAction('act-celebrate', 740, { happy: true, bubbleText: text, bubbleMs: 1350 });
+    },
+    peek() {
+      playAction('act-peek', 780, { look: [-1.4, 1.4] });
+      setTimeout(() => doBlink(false), 180);
+    },
+    nod(text = '✓') {
+      playAction('act-nod', 560, { happy: true, bubbleText: text, bubbleMs: 1100 });
+    },
+  };
+}
+
+const owlControllers = new Map();
+for (const owlEl of all('[data-owl]')) {
+  owlControllers.set(owlEl, createOwlController(owlEl));
+}
+
 // Local interactive hero playground
 if ($('#play')) {
   const choose = $('.files select');
@@ -60,7 +397,8 @@ if ($('#play')) {
   const label = $('#copy span');
   const code = $('#play code');
   const run = $('#run');
-  const mascot = $('.mascot');
+  const mascotEl = $('#play [data-owl]');
+  const owl = mascotEl ? owlControllers.get(mascotEl) : null;
 
   const examples = [
     [
@@ -75,7 +413,6 @@ if ($('#play')) {
   ];
 
   let timer;
-  let flash;
 
   function clear() {
     label.textContent = '';
@@ -98,18 +435,16 @@ if ($('#play')) {
       .join('\n');
   }
 
-  choose.onchange = render;
+  choose.onchange = () => {
+    render();
+    owl?.peek();
+  };
   render();
 
   run.onclick = () => {
-    clearTimeout(flash);
     output.textContent = examples[choose.selectedIndex][1]();
     output.classList.add('ready');
-    if (mascot) {
-      mascot.classList.remove('hop');
-      requestAnimationFrame(() => requestAnimationFrame(() => mascot.classList.add('hop')));
-      flash = setTimeout(() => mascot.classList.remove('hop'), 600);
-    }
+    owl?.celebrate('200 OK');
   };
 
   copy.onclick = async () => {
@@ -124,6 +459,7 @@ if ($('#play')) {
       getSelection()?.addRange(r);
       label.textContent = copy.dataset.select || 'Selected';
     }
+    owl?.nod('✓');
     timer = setTimeout(clear, 1800);
   };
 

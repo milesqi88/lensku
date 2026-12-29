@@ -5,10 +5,10 @@ locale: zh
 order: 10
 tool: browser
 draft: false
-updatedAt: "2026-12-27"
+updatedAt: "2026-12-29"
 ---
 
-**Lensku Browser Wave 1** 现已以 **源码可见（Source Available）** 方式公开在 [github.com/milesqi88/lensku-browser](https://github.com/milesqi88/lensku-browser)。仓库不镜像 47 GB 的 Chromium 完整源码树，而是只版本控制最小内核补丁集、构建脚手架、带单实例租约的 Python Profile Manager 以及零外网本地验收套件。
+**Lensku Browser `v0.1.0`（Wave 1 正式版）** 现已以 **源码可见（Source Available）** 方式公开在 [github.com/milesqi88/lensku-browser](https://github.com/milesqi88/lensku-browser)（[Release `v0.1.0`](https://github.com/milesqi88/lensku-browser/releases/tag/v0.1.0)）。仓库不镜像 47 GB 的 Chromium 完整源码树，而是只版本控制最小内核补丁集、构建脚手架、带单实例租约的 Python Profile Manager 以及零外网本地验收套件。
 
 > **Wave 1 范围与边界**：锁定上游 **Chromium `149.0.7827.200`**（Linux Stable x64 自编译），首波暂不提供预编译安装包。默认构建使用自由编解码器（`proprietary_codecs=false`、`ffmpeg_branding="Chromium"`、`enable_widevine=false`）。Lensku Browser 为独立项目，与 Google LLC 或 Google Chrome 无任何隶属关系。
 
@@ -46,23 +46,26 @@ bash scripts/apply-patches.sh ~/chromium/src
 # 3. 使用默认自由编解码器参数编译
 bash scripts/build.sh ~/chromium/src
 
-# 4. 安装 Python 工具链并运行 3 分钟零外网本地验收
+# 4. 安装 Python 工具链并运行 3 分钟零外网本地验收（19/19 断言）
 uv sync
 uv run python3 examples/local-verify/run_demo.py
+
+# 可选：启动本地 HTTPS + TLS JA3/JA4 检测实验室（88/88 零失败零警告）
+uv run python3 tools/lab-server.py --port 8443
 ```
 
-手动运行非官方构建时请附带 `--disable-field-trial-config`（使用 `lensku_browser.py` 启动时会自动注入），避免实验配置影响运行时接口表面。
+`lensku_browser.py` 已补齐完整本地档案生命周期（`presets` / `create` / `list` / `show` / `update` / `launch` / `ps` / `selfcheck` / `stop` / `delete`），内置 `O_EXCL` 单实例租约、宿主机 `LANGUAGE` 语言环境隔离，并自动注入 `--disable-field-trial-config` 避免实验配置干扰运行时接口表面。
 
-## 3 分钟本地验收示例验证了什么
+## 本地验收套件验证了什么
 
-`examples/local-verify/run_demo.py` 会在 `127.0.0.1` 启动纯本地静态测试页 `probe.html`（不访问任何外部网站），创建两个临时隔离档案 `demo_win` 与 `demo_mac` 并重启复测，自动断言：
+- **`examples/local-verify/run_demo.py`（实测 `19/19 PASS`）** 在 `127.0.0.1` 启动纯本地静态测试页 `probe.html`（不访问任何外部网站），创建两个临时隔离档案 `demo_win` 与 `demo_mac` 并重启复测，自动断言：
+  1. **隔离性**：两个档案的 OS、核心数、WebGL、Canvas、Audio 指纹哈希互不相同。
+  2. **确定性**：重启 `demo_win` 后两次采样的全部指纹哈希逐字节恒定。
+  3. **内部一致性**：HTTP `Sec-CH-UA-Platform` ≡ JS `userAgentData.platform` ≡ `navigator.platform`；Canvas `toDataURL` ≡ `getImageData` ≡ `toBlob` 逐像素零差异；`navigator.webdriver === false`；Headless 窗口宽高大于 0。
+- **`tools/detection-lab.html`（经 `tools/lab-server.py` 实测 `88/88`，`fails=0`、`warns=0`）** 在本地验证 HTTP / JS / TLS 一致性，并清晰区分 Wave 1 核心检查项与后续波次参考项。
 
-1. **隔离性**：两个档案的 OS、核心数、WebGL、Canvas、Audio 指纹哈希互不相同。
-2. **确定性**：重启 `demo_win` 后两次采样的全部指纹哈希逐字节恒定。
-3. **内部一致性**：HTTP `Sec-CH-UA-Platform` ≡ JS `userAgentData.platform` ≡ `navigator.platform`；Canvas `toDataURL` ≡ `getImageData` ≡ `toBlob` 逐像素零差异；`navigator.webdriver === false`；Headless 窗口宽高大于 0。
+## 后续路线与许可边界
 
-## 后续波次与许可边界
-
-- **Wave 2（规划中）**：其余环境伪装补丁（含独立 LGPL 拆分的 `mouse_event.cc`）、拟人输入、本地 WebUI 与 AI Agent MCP Server。
-- **Wave 3（规划中）**：跨平台 WebGPU 预设与合规审查后的预编译发行包。
+- **`v0.2.0`（路线 A · 进行中）**：基于纯 BSD 的 Wave 1 基线优先打通用户使用通道——解除 Linux 限制的跨平台管理层（Linux/macOS/Windows）、内置本地 WebUI（`lensku-browser webui`）、本地账密代理转发（HTTP(S)/SOCKS5）、`lensku-browser doctor` 诊断与 Playwright / Puppeteer / CDP 模板，以及合规干净的 Linux / Docker 零编译体验通道。
+- **Wave 2 / Wave 3（规划中）**：更深层的环境补丁（含独立 LGPL 拆分的 `mouse_event.cc`）、拟人输入、AI Agent MCP Server 与跨平台 WebGPU 预设。
 - **许可说明**：自研脚手架、Python Profile Manager（`lensku_browser.py`、`src/`）与测试工具适用 **Lensku Personal Use License 1.0**（源码可见，个人非商业学习与实验免费；组织使用、商用及独立发行请联系 `hi@milesqi.com`）。`patches/` 下所有补丁遵循对应上游 BSD-2-Clause / BSD-3-Clause 许可。

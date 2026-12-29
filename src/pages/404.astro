@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
+import PixelOwl from '../components/PixelOwl.astro';
 ---
 
 <BaseLayout
@@ -11,6 +12,9 @@ import Icon from '../components/Icon.astro';
   noindex={true}
 >
   <section class="wrap not-found">
+    <div class="not-found-owl">
+      <PixelOwl mode="lost" label="Lost Lensku pixel owl" />
+    </div>
     <div class="code-404">404</div>
     <h1>Page not found</h1>
     <p>

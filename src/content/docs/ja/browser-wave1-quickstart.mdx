@@ -5,10 +5,10 @@ locale: ja
 order: 10
 tool: browser
 draft: false
-updatedAt: "2026-12-27"
+updatedAt: "2026-12-29"
 ---
 
-**Lensku Browser Wave 1** は [github.com/milesqi88/lensku-browser](https://github.com/milesqi88/lensku-browser) にて **Source Available** として公開されています。47 GB の Chromium ソース全体は含めず、固定バージョン向けの最小パッチ集、ビルドスクリプト、Python 製 Profile Manager、外部ネットワーク不要のローカル検証ツールのみを管理しています。
+**Lensku Browser `v0.1.0`（Wave 1 正式リリース）** は [github.com/milesqi88/lensku-browser](https://github.com/milesqi88/lensku-browser)（[Release `v0.1.0`](https://github.com/milesqi88/lensku-browser/releases/tag/v0.1.0)）にて **Source Available** として公開されています。47 GB の Chromium ソース全体は含めず、固定バージョン向けの最小パッチ集、ビルドスクリプト、Python 製 Profile Manager、外部ネットワーク不要のローカル検証ツールのみを管理しています。
 
 > **Wave 1 の対象範囲**：対象ベースは **Chromium `149.0.7827.200`**（Linux Stable / x64 セルフビルド）です。Wave 1 にはビルド済みインストーラーは含まれません。標準ビルド設定はフリーコーデック（`proprietary_codecs=false`、`ffmpeg_branding="Chromium"`、`enable_widevine=false`）です。Lensku Browser は独立したプロジェクトであり、Google LLC および Google Chrome とは無関係です。
 
@@ -46,21 +46,26 @@ bash scripts/apply-patches.sh ~/chromium/src
 # 3. フリーコーデック標準設定でビルド
 bash scripts/build.sh ~/chromium/src
 
-# 4. Python ツールを導入し、外部通信不要の 3 分ローカル検証を実行
+# 4. Python ツールを導入し、外部通信不要の 3 分ローカル検証を実行（19/19 アサーション）
 uv sync
 uv run python3 examples/local-verify/run_demo.py
+
+# 任意：ローカル HTTPS + TLS JA3/JA4 検出ラボを起動（実測 88/88 fails=0 warns=0）
+uv run python3 tools/lab-server.py --port 8443
 ```
 
-## ローカル検証デモのチェック項目
+`lensku_browser.py` は `presets` / `create` / `list` / `show` / `update` / `launch` / `ps` / `selfcheck` / `stop` / `delete` の全ライフサイクル、`O_EXCL` 単一インスタンスリース、ホスト `LANGUAGE` 環境変数の分離、および `--disable-field-trial-config` 自動付与に対応しています。
 
-`examples/local-verify/run_demo.py` は `127.0.0.1` 上でローカルテストページ `probe.html` を配信し、2 つの分離プロファイル（`demo_win` / `demo_mac`）の比較と再起動テストを自動検証します：
+## ローカル検証スイートのチェック項目
 
-1. **分離性**：OS、コア数、WebGL、Canvas、Audio の各ハッシュがプロファイルごとに分離されていること。
-2. **再現性**：`demo_win` を再起動しても全フィンガープリントハッシュが一致すること。
-3. **内部整合性**：HTTP `Sec-CH-UA-Platform`・JS `userAgentData.platform`・`navigator.platform` の一致、Canvas 3 経路（`toDataURL` / `getImageData` / `toBlob`）のピクセル完全一致、`navigator.webdriver === false`。
+- **`examples/local-verify/run_demo.py`（`19/19 PASS`）** は `127.0.0.1` 上でローカルテストページ `probe.html` を配信し、2 つの分離プロファイル（`demo_win` / `demo_mac`）の比較と再起動テストを自動検証します：
+  1. **分離性**：OS、コア数、WebGL、Canvas、Audio の各ハッシュがプロファイルごとに分離されていること。
+  2. **再現性**：`demo_win` を再起動しても全フィンガープリントハッシュが一致すること。
+  3. **内部整合性**：HTTP `Sec-CH-UA-Platform`・JS `userAgentData.platform`・`navigator.platform` の一致、Canvas 3 経路（`toDataURL` / `getImageData` / `toBlob`）のピクセル完全一致、`navigator.webdriver === false`。
+- **`tools/detection-lab.html`（`tools/lab-server.py` 経由で `88/88`・`fails=0`・`warns=0`）** は Wave 1 のコア項目と今後の参考項目を分離してローカル検証できます。
 
 ## ロードマップとライセンス境界
 
-- **Wave 2（予定）**：残りの環境パッチ（LGPL 分離済み `mouse_event.cc` を含む）、ヒューマンライク入力、ローカル WebUI、AI Agent 向け MCP サーバー。
-- **Wave 3（予定）**：クロスプラットフォーム WebGPU プロファイルおよびコンプライアンス確認済みバイナリ配布。
+- **`v0.2.0`（ルート A・進行中）**：純粋 BSD の Wave 1 基盤の上で導入ハードルを下げる開発を優先 — クロスプラットフォーム対応（Linux/macOS/Windows）、内蔵ローカル WebUI（`lensku-browser webui`）、認証付き HTTP(S)/SOCKS5 ローカルプロキシ中継、`lensku-browser doctor` と Playwright / Puppeteer / CDP テンプレート、クリーンな Linux / Docker パッケージング。
+- **Wave 2 / Wave 3（予定）**：残りの環境パッチ（LGPL 分離済み `mouse_event.cc` を含む）、ヒューマンライク入力、AI Agent 向け MCP サーバー、クロスプラットフォーム WebGPU プロファイル。
 - **ライセンス**：独自スクリプト、Python Profile Manager（`lensku_browser.py`、`src/`）および検証ツールには **Lensku Personal Use License 1.0**（Source Available：個人の非営利学習・実験は無料、組織・商用・独立配布は `hi@milesqi.com` まで事前連絡）が適用されます。`patches/` 配下のパッチはすべて元の BSD-2-Clause / BSD-3-Clause ライセンスに従います。
