@@ -44,6 +44,7 @@ const dict = DICT[locale];
 const base = localeInfo.basePath;
 const currentPath = localePath(locale, pageSlug);
 const isHome = pageSlug === '';
+const ipureLang = locale === 'zh' ? 'zh' : 'en';
 const canonicalUrl = absoluteUrl(currentPath);
 const ogImageUrl = absoluteUrl(OG_IMAGE_PATH);
 
@@ -219,23 +220,51 @@ const localeDocs = await getLocaleDocs(locale);
       <slot />
     </main>
 
-    <footer>
-      <div class="wrap bar">
-        <a class="brand" href={base}>
-          <img width="132" height="34" src="/logo.svg" alt={SITE_NAME} />
-        </a>
-        <nav aria-label="Footer">
-          <a href={`${base}#tools`}>{dict.navTools}</a>
-          <a href={localePath(locale, 'docs')}>{dict.navDocs}</a>
-          <a href={`${base}#play`}>{dict.navPlay}</a>
-          <a href={localePath(locale, 'license')}>{dict.navLicense}</a>
-        </nav>
-        <small>© 2026 {SITE_NAME}</small>
-      </div>
+    <footer class:list={[isHome && 'footer-home']}>
       {
-        isHome && (
-          <div class="wrap footer-badge">
-            <a href="https://ipure.dev" target="_blank" rel="noopener"><img src="https://ipure.dev/card.svg?lang=zh&theme=auto&style=card&mask=1" alt="IPure IP Purity Card" width="460" height="132" loading="lazy" /></a>
+        isHome ? (
+          <>
+            <div class="wrap footer-main">
+              <div class="footer-info">
+                <a class="brand" href={base}>
+                  <img width="132" height="34" src="/logo.svg" alt={SITE_NAME} />
+                </a>
+                <p class="footer-summary">{dict.summary}</p>
+                <nav aria-label="Footer">
+                  <a href={`${base}#tools`}>{dict.navTools}</a>
+                  <a href={localePath(locale, 'docs')}>{dict.navDocs}</a>
+                  <a href={`${base}#play`}>{dict.navPlay}</a>
+                  <a href={localePath(locale, 'license')}>{dict.navLicense}</a>
+                </nav>
+              </div>
+              <div class="footer-badge">
+                <a href="https://ipure.dev" target="_blank" rel="noopener">
+                  <img
+                    src={`https://ipure.dev/card.svg?lang=${ipureLang}&theme=auto&style=card&mask=1`}
+                    alt="IPure IP Purity Card"
+                    width="460"
+                    height="132"
+                    loading="lazy"
+                  />
+                </a>
+              </div>
+            </div>
+            <div class="wrap footer-bottom">
+              <small>© 2026 {SITE_NAME}</small>
+            </div>
+          </>
+        ) : (
+          <div class="wrap bar">
+            <a class="brand" href={base}>
+              <img width="132" height="34" src="/logo.svg" alt={SITE_NAME} />
+            </a>
+            <nav aria-label="Footer">
+              <a href={`${base}#tools`}>{dict.navTools}</a>
+              <a href={localePath(locale, 'docs')}>{dict.navDocs}</a>
+              <a href={`${base}#play`}>{dict.navPlay}</a>
+              <a href={localePath(locale, 'license')}>{dict.navLicense}</a>
+            </nav>
+            <small>© 2026 {SITE_NAME}</small>
           </div>
         )
       }
