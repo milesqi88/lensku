@@ -1,0 +1,82 @@
+---
+title: Lensku AST Wave 1 クイックスタート
+description: Node.js >= 20 で Lensku AST の 18 汎用トランスフォーム・3 種の DispatcherShape・7 静的プローブを実行し、外部通信なしで実行等価性を検証する手順です。
+locale: ja
+order: 30
+tool: ast
+draft: false
+updatedAt: "2026-12-30"
+---
+
+**Lensku AST Wave 1** は [github.com/milesqi88/lensku-ast](https://github.com/milesqi88/lensku-ast) にて **Source Available** として公開されています。宣言的な `pipeline.json` レシピとプラガブルな `DispatcherShape` 境界により、**汎用的な JavaScript AST 難読化解除・制御フロー復元・実行等価性検証**を行うツールキットです。
+
+> **対象範囲とセキュリティ境界（Wave 1）**：**Node.js `>= 20`** が必要で、実行時依存は最小限の Babel 4 パッケージのみです。一部トランスフォームは抽出したデコーダ片を `node:vm`（タイムアウト `LENSKU_AST_SANDBOX_TIMEOUT` 付き）で評価します。`node:vm` は悪意ある入力に対するセキュリティサンドボックスではないため、信頼できないスクリプトは必ずコンテナや隔離環境内で解析してください。
+
+## 収録エンジン機能（Wave 1）
+
+### 18 個の汎用トランスフォーム
+
+| カテゴリ | トランスフォーム |
+|---|---|
+| **文字列配列デコード** | `normalize-string-literal`、`resolve-decoder-aliases`、`decode-string-array`、`drop-decoder-cluster` |
+| **構文正規化** | `constant-fold`、`normalize-logical`、`restore-ternary`、`restore-sequence`、`normalize-block`、`restore-return` |
+| **オブジェクト辞書展開** | `collect-junk-dict`、`inline-junk-dict` |
+| **制御フロー復元** | `recover-control-flow`（`flat` / `reloop`、`propagate` / `rename` 対応）、`simplify-control-flow`、`recover-if-else` |
+| **文字コード・データフロー** | `decode-charcode-loop`、`fold-string-concat`、`drop-dead-store` |
+
+### 3 種のプラガブル `DispatcherShape` 戦略
+
+| 戦略 | 状態保持 | ディスパッチ構造 |
+|---|---|---|
+| `packed-switch` | ビット分割パック整数 | ネストした `switch`（IIFE ラッパー・三項チェーン・複数エントリ対応） |
+| `opcode-array` | バイトコード添字 `pc` | `op = arr[pc++]` に対する二分探索 / 区間 / 等価 `if` ツリー |
+| `simple-switch` | 文字列・数値ラベル | `for (; state !== end;)` 内の直接 `switch(state)` |
+
+さらに **読み取り専用抽象解釈器（`interpret`）** および **7 つの静的プローブ（`probes` / `runProbes`）** もエクスポートされています。
+
+## クイックスタート（外部通信不要の 3 分ローカル検証）
+
+```bash
+git clone https://github.com/milesqi88/lensku-ast.git
+cd lensku-ast
+
+# 1. 最小限の Babel・TypeScript 依存を導入
+npm install
+
+# 2. 型チェック（0 エラー）と 222 件の回帰・ファジングテストを実行
+npm run typecheck
+npm test
+
+# 3. 4 件の合成難読化サンプルでローカル差分等価検証を実行（1 秒未満）
+npm run verify:local
+```
+
+## CLI とプログラマティック API
+
+```bash
+# 難読化パターンと適用可能なトランスフォームを解析
+npx lensku-ast profile examples/local-verify/01-string-array-junk.obf.js
+
+# pipeline.json を含むレシピディレクトリを再現実行
+npx lensku-ast run <recipe-dir>
+```
+
+```js
+import { Pipeline, createContext, createRegistry, interpret } from 'lensku-ast';
+
+const pipe = new Pipeline({
+  registry: createRegistry(),
+  context: createContext({ logger: () => {} }),
+});
+
+pipe.load(sourceCode);
+pipe.apply('recover-control-flow', {
+  options: { strategy: 'packed-switch', structure: 'reloop', propagate: true, rename: true },
+});
+console.log(pipe.code);
+```
+
+## ロードマップとライセンス境界
+
+- **Wave 2（予定）**：対話型 REPL ワークベンチの刷新、全 `DispatcherShape` に対応するプローブ拡充、スコープローカルデコーダ解析。
+- **ライセンス**：独自エンジン・トランスフォーム・CLI・検証テストには **Lensku Personal Use License 1.0**（Source Available：個人の非営利学習・実験は無料、組織・商用・独立配布は `hi@milesqi.com` まで事前連絡）が適用されます。サードパーティ npm 依存は各 MIT / ISC / Apache-2.0 ライセンスに従います（`THIRD_PARTY_NOTICES.md`）。

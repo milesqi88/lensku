@@ -1,0 +1,99 @@
+---
+title: Lensku Runtime Wave 1 Quickstart
+description: Clone Lensku Runtime (Node.js >= 21, zero npm dependencies), verify 8 browser-parity assertion groups locally in 2 seconds, and capture/verify browser profiles over CDP.
+locale: en
+order: 40
+tool: runtime
+draft: false
+updatedAt: "2026-12-30"
+---
+
+**Lensku Runtime Wave 1** is published as a **Source Available** repository at [github.com/milesqi88/lensku-runtime](https://github.com/milesqi88/lensku-runtime). Powered by a decoupled **`profile × target`** architecture over Node.js `node:vm` (internal Loki engine core), it emulates browser DOM/BOM APIs for local script parity testing with **zero third-party npm dependencies**.
+
+> **Scope & Security Boundary (Wave 1):** Requires **Node.js `>= 21`** (`"dependencies": {}` — no `npm install` needed). Wave 1 ships as a pure library + local CLI toolchain (no HTTP server). Per Node.js documentation, `node:vm` is **not** a security sandbox for untrusted malicious code; only evaluate trusted/controlled scripts or run inside a disposable container or VM (`SECURITY.md`).
+
+## Two Orthogonal Axes (`profile × target`)
+
+| Axis | Directory | Responsibility |
+|---|---|---|
+| **`profile`** | `profiles/<name>/` | Browser build & OS/machine facts (`navigator`, `screen`, `window` descriptors, `CSSStyleDeclaration` lists, `plugins`, `performance.memory`, `webgl`, `timezone`, optional `provenance` hash) |
+| **`target`** | `targets/<name>/` | Execution context overrides (`location`, initial `cookie`, `initialDom`, and optional postlude stubs) |
+
+Real local profiles and `target.json` files are ignored by `.gitignore` by design so machine fingerprints and session cookies never enter Git.
+
+## Quick Start (Zero Dependencies, < 2 Seconds)
+
+```bash
+git clone https://github.com/milesqi88/lensku-runtime.git
+cd lensku-runtime
+
+# 1. Run all 15 core environment smoke tests (no npm install required)
+npm test
+
+# 2. Run 8-group synthetic browser-parity verification (with V8 natives syntax)
+npm run verify:local
+
+# 3. Verify graceful degradation under standard Node.js (without --allow-natives-syntax)
+npm run verify:local:standard
+```
+
+## Programmatic Usage
+
+```js
+'use strict';
+
+const { runInRuntime } = require('./index.js');
+
+const result = runInRuntime({
+  code: `
+    window.__out__ = {
+      href: location.href,
+      navOwnCount: Object.getOwnPropertyNames(navigator).length,
+      bodyTag: document.body.tagName,
+      chromeKeys: Object.keys(window.chrome),
+    };
+  `,
+  config: {
+    profile: '_example',
+    target: '_example',
+    proxy: false,
+    print: false,
+  },
+  pick: '__out__',
+});
+
+console.log(result);
+```
+
+Exported APIs from `index.js`: `createRuntimeCode(config, prelude)`, `runInRuntime(options)`, and `loadProfileAndTarget(config)`.
+
+## Capturing & Drift-Checking Real Local Browser Profiles
+
+Built-in zero-dependency CDP tools (`tools/cdp.js`, `tools/capture.js`, `tools/verify.js`) use Node.js native `fetch` and `WebSocket`:
+
+```bash
+# 1. Launch local Chromium/Chrome with remote debugging enabled
+chrome --remote-debugging-port=9222
+
+# 2. Capture a profile snapshot locally (gitignored)
+node tools/capture.js my-local-chrome
+
+# 3. Check for browser version, display scaling, or memory drift later
+node tools/verify.js my-local-chrome
+```
+
+## What `npm run verify:local` Checks (8 Parity Groups)
+
+1. **Window topology & hidden internals**: `window === self === parent === top === frames`, `opener === null`, internal runtime symbols hidden from `Object.keys` / `Object.getOwnPropertyNames`.
+2. **Navigator parity**: zero own properties, `Illegal invocation` on prototype getters, same-realm frozen `navigator.languages`.
+3. **DOM & iframe lifecycle**: `iframe.contentWindow` is `null` before insertion, `[object Window]` while attached, and `null` after removal.
+4. **Blink CSS named getter**: camelCase own properties + kebab-case `in` lookup without polluting own property lists.
+5. **Native `Error` & function `toString` shape**: preserves `message`, `stack`, `instanceof`, and native string forms.
+6. **Element `id` reflection & safe DOM queries**: attribute table sync with `getElementById`.
+7. **`document.all` `[[IsHTMLDDA]]` semantics**: verified when `--allow-natives-syntax` is passed; cleanly reports `SKIP` under standard Node.js.
+8. **Target overrides & exception context retention**: preserves `error.runtimeContext` (including mutated `document.cookie`) when a script throws.
+
+## Roadmap & Licensing Boundary
+
+- **Wave 2 (planned)**: Deeper DOM tree & zero-own-property element parity, optional `127.0.0.1` token-authenticated local HTTP service, and `Lensku Lab` trace-manifest integration.
+- **License**: Original source code and tooling are governed by **Lensku Personal Use License 1.0** (Source Available — free for personal non-commercial study and experimentation; contact `hi@milesqi.com` for organizational, commercial, or standalone redistribution licensing). Zero third-party npm packages are bundled (`THIRD_PARTY_NOTICES.md`).

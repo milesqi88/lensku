@@ -1,0 +1,86 @@
+---
+title: Lensku AST Wave 1 安装与本地验收指南
+description: 在 Node.js >= 20 上运行 Lensku AST 的 18 个通用变换、3 种 DispatcherShape 平坦化还原、7 个静态探针与 4 组纯合成零外网差分等价验收。
+locale: zh
+order: 30
+tool: ast
+draft: false
+updatedAt: "2026-12-30"
+---
+
+**Lensku AST Wave 1** 现已以 **源码可见（Source Available）** 方式公开在 [github.com/milesqi88/lensku-ast](https://github.com/milesqi88/lensku-ast)。它提供一套**通用 JavaScript AST 反混淆、控制流结构化还原与可执行等价验证工具集**，围绕声明式 `pipeline.json` 配方与可插拔 `DispatcherShape` 边界构建，零站点耦合。
+
+> **Wave 1 范围与安全边界**：要求 **Node.js `>= 20`**，仅依赖 4 个精简 Babel 运行时包（`@babel/parser`、`@babel/traverse`、`@babel/generator`、`@babel/types`）。部分解码变换会在 `node:vm` 中带超时（`LENSKU_AST_SANDBOX_TIMEOUT`）求值提取出的片段；按照 Node.js 官方安全指引，`node:vm` **不是**防御恶意代码的安全沙箱，分析不可信脚本时请在容器或隔离进程中运行。
+
+## Wave 1 核心能力清单
+
+### 18 个内置通用 Transform
+
+| 分类 | 包含变换 |
+|---|---|
+| **字符串数组解码** | `normalize-string-literal`、`resolve-decoder-aliases`、`decode-string-array`（`fn-wrapped` 与 `bare-var`）、`drop-decoder-cluster` |
+| **语法归一化** | `constant-fold`、`normalize-logical`、`restore-ternary`、`restore-sequence`、`normalize-block`、`restore-return` |
+| **对象字典花指令** | `collect-junk-dict`、`inline-junk-dict` |
+| **控制流结构化还原** | `recover-control-flow`（`flat` / `reloop`，可选 `propagate` 与 `rename`）、`simplify-control-flow`、`recover-if-else` |
+| **逐字符解码与数据流** | `decode-charcode-loop`、`fold-string-concat`、`drop-dead-store` |
+
+### 3 种可插拔 `DispatcherShape` 策略
+
+| 策略名 | 状态载体 | 派发结构 |
+|---|---|---|
+| `packed-switch` | 位切片打包整数 | 双层嵌套 `switch`（支持 IIFE 包裹、三元派发链与多入口恢复） |
+| `opcode-array` | 字节码索引 `pc` | 基于 `op = arr[pc++]` 的二分/区间/等值 `if` 树 |
+| `simple-switch` | 字符串或数字标签 | `for (; state !== end;)` 内的直接 `switch(state)` |
+
+Wave 1 同时导出 **只读抽象解释器（`interpret`）**（含未建模外部调用污染失效守卫）与 **7 个静态特征探针（`probes` / `runProbes`）**。
+
+## 快速上手（3 分钟零外网验收）
+
+```bash
+git clone https://github.com/milesqi88/lensku-ast.git
+cd lensku-ast
+
+# 1. 安装精简 Babel 与 TypeScript 校验依赖
+npm install
+
+# 2. 运行类型检查（0 错误）与 222 条等价/fuzz 回归测试
+npm run typecheck
+npm test
+
+# 3. 运行 4 个纯合成混淆样例零外网差分验收（< 1 秒）
+npm run verify:local
+```
+
+## CLI 与编程接口
+
+```bash
+# 静态探测脚本混淆特征及内置 transform 适用性
+npx lensku-ast profile examples/local-verify/01-string-array-junk.obf.js
+
+# 确定性重放含 pipeline.json 的配方目录并输出编号快照
+npx lensku-ast run <recipe-dir>
+```
+
+```js
+import { Pipeline, createContext, createRegistry, interpret } from 'lensku-ast';
+
+const pipe = new Pipeline({
+  registry: createRegistry(),
+  context: createContext({ logger: () => {} }),
+});
+
+pipe.load(sourceCode);
+pipe.apply('recover-control-flow', {
+  options: { strategy: 'packed-switch', structure: 'reloop', propagate: true, rename: true },
+});
+console.log(pipe.code);
+```
+
+## `npm run verify:local` 验证了什么
+
+`examples/local-verify/verify.mjs` 完全离线运行 4 个纯自构造合成混淆样例（`01-string-array-junk`、`02-packed-switch-cfg`、`03-opcode-array-vm`、`04-simple-switch-charcode`），自动验证探针识别、结构缩减（消除 `switch`、解码字符串、清理死存储）以及在 `node:vm` 中 **25/25 组边界输入** 的精确输出与轨迹等价。
+
+## 后续规划与许可边界
+
+- **Wave 2（规划中）**：打磨交互式 REPL 工作台、补齐与 3 种 `DispatcherShape` 一一对应的静态探针、以及 scope-local 解码器解析。
+- **许可说明**：自研引擎代码、变换集合、CLI 与合成测试适用 **Lensku Personal Use License 1.0**（源码可见，个人非商业学习与实验免费；组织使用、商用及独立再分发请联系 `hi@milesqi.com`）。第三方 npm 依赖沿用各自 MIT / ISC / Apache-2.0 许可（见 `THIRD_PARTY_NOTICES.md`）。

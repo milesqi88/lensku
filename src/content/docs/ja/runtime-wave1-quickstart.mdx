@@ -1,0 +1,81 @@
+---
+title: Lensku Runtime Wave 1 クイックスタート
+description: サードパーティ npm 依存ゼロの Lensku Runtime（Node.js >= 21）をクローン後 2 秒でローカル検証し、内蔵 CDP ツールでプロファイル取得・ドリフト検査を行う手順です。
+locale: ja
+order: 40
+tool: runtime
+draft: false
+updatedAt: "2026-12-30"
+---
+
+**Lensku Runtime Wave 1** は [github.com/milesqi88/lensku-runtime](https://github.com/milesqi88/lensku-runtime) にて **Source Available** として公開されています。Node.js `node:vm` 上の **`profile × target`** 2 軸分離アーキテクチャ（内部 Loki エンジン）により、**外部 npm 依存ゼロ**でブラウザ DOM/BOM 環境をローカル再現・検証できます。
+
+> **対象範囲とセキュリティ境界（Wave 1）**：**Node.js `>= 21`** が必要です（`"dependencies": {}` のため `npm install` 不要）。Wave 1 はライブラリ＋ローカルツール形態で HTTP サーバーは含みません。`node:vm` は悪意あるコード向けのセキュリティサンドボックスではないため、信頼できるスクリプトのみを実行するかコンテナ・VM 内で隔離してください（`SECURITY.md`）。
+
+## 2 軸分離アーキテクチャ（`profile × target`）
+
+| 軸 | ディレクトリ | 役割 |
+|---|---|---|
+| **`profile`** | `profiles/<name>/` | ブラウザビルドおよび環境事実（`navigator`、`screen`、`window`、`CSSStyleDeclaration`、`plugins`、`webgl`、`timezone`、`provenance` ハッシュ） |
+| **`target`** | `targets/<name>/` | 実行コンテキストの上書き設定（`location`、初期 `cookie`、`initialDom`、後置スタブ） |
+
+実際のプロファイルと `target.json` は `.gitignore` により Git 管理対象外となっています。
+
+## クイックスタート（依存ゼロ・2 秒で検証）
+
+```bash
+git clone https://github.com/milesqi88/lensku-runtime.git
+cd lensku-runtime
+
+# 1. 15 項目のコアスモークテストを実行（npm install 不要）
+npm test
+
+# 2. 8 グループの合成ブラウザ整合性検証（V8 natives 構文有効）
+npm run verify:local
+
+# 3. 標準 Node.js でのフォールバック動作を確認（--allow-natives-syntax なし）
+npm run verify:local:standard
+```
+
+## プログラマティック利用例
+
+```js
+'use strict';
+
+const { runInRuntime } = require('./index.js');
+
+const result = runInRuntime({
+  code: `
+    window.__out__ = {
+      href: location.href,
+      navOwnCount: Object.getOwnPropertyNames(navigator).length,
+      bodyTag: document.body.tagName,
+      chromeKeys: Object.keys(window.chrome),
+    };
+  `,
+  config: {
+    profile: '_example',
+    target: '_example',
+    proxy: false,
+    print: false,
+  },
+  pick: '__out__',
+});
+
+console.log(result);
+```
+
+## CDP による実プロファイル取得とドリフト検証
+
+Node.js 標準の `fetch` と `WebSocket` のみで動作する `tools/capture.js` / `tools/verify.js` を同梱しています。
+
+```bash
+chrome --remote-debugging-port=9222
+node tools/capture.js my-local-chrome
+node tools/verify.js my-local-chrome
+```
+
+## ロードマップとライセンス境界
+
+- **Wave 2（予定）**：動的 DOM ツリーと要素ゼロ独自プロパティの高度化、`127.0.0.1` + トークン認証のローカル HTTP サービス（任意）、`Lensku Lab` トレース連携。
+- **ライセンス**：独自ソースコードおよびツール群には **Lensku Personal Use License 1.0**（Source Available：個人の非営利学習・実験は無料、組織・商用・独立配布は `hi@milesqi.com` まで事前連絡）が適用されます。サードパーティ npm 依存はありません（`THIRD_PARTY_NOTICES.md`）。

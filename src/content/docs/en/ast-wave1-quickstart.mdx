@@ -1,0 +1,86 @@
+---
+title: Lensku AST Wave 1 Quickstart
+description: Install Lensku AST (Node.js >= 20), inspect JavaScript obfuscation with 7 static probes, run 18 generic transforms + 3 DispatcherShape strategies, and verify executable equivalence locally.
+locale: en
+order: 30
+tool: ast
+draft: false
+updatedAt: "2026-12-30"
+---
+
+**Lensku AST Wave 1** is published as a **Source Available** repository at [github.com/milesqi88/lensku-ast](https://github.com/milesqi88/lensku-ast). It provides a **generic JavaScript AST deobfuscation, control-flow simplification, and executable equivalence verification toolkit** built around declarative `pipeline.json` recipes and pluggable `DispatcherShape` strategies.
+
+> **Scope & Security Boundary (Wave 1):** Requires **Node.js `>= 20`** with only 4 minimal Babel runtime dependencies (`@babel/parser`, `@babel/traverse`, `@babel/generator`, `@babel/types`). Certain transforms evaluate extracted decoder snippets via `node:vm` with a timeout (`LENSKU_AST_SANDBOX_TIMEOUT`); per Node.js guidance, `node:vm` is **not** a security sandbox against malicious inputs—always analyze untrusted scripts inside a container or isolated OS sandbox.
+
+## Included Engine Capabilities (Wave 1)
+
+### 18 Built-in Generic Transforms
+
+| Category | Transforms |
+|---|---|
+| **String Array Decoding** | `normalize-string-literal`, `resolve-decoder-aliases`, `decode-string-array` (`fn-wrapped` & `bare-var`), `drop-decoder-cluster` |
+| **Syntax Normalization** | `constant-fold`, `normalize-logical`, `restore-ternary`, `restore-sequence`, `normalize-block`, `restore-return` |
+| **Object-Dictionary Helpers** | `collect-junk-dict`, `inline-junk-dict` |
+| **Control-Flow Recovery** | `recover-control-flow` (`flat` / `reloop`, optional `propagate` & `rename`), `simplify-control-flow`, `recover-if-else` |
+| **Charcode & Dataflow** | `decode-charcode-loop`, `fold-string-concat`, `drop-dead-store` |
+
+### 3 Pluggable `DispatcherShape` Strategies
+
+| Strategy | State Carrier | Dispatch Structure |
+|---|---|---|
+| `packed-switch` | Bit-sliced packed integer | Nested `switch` (optional IIFE wrappers, ternary chains, multi-entry recovery) |
+| `opcode-array` | Bytecode index `pc` | Binary-search / interval / equality `if`-tree on `op = arr[pc++]` |
+| `simple-switch` | String or numeric label | Direct `switch(state)` inside `for (; state !== end;)` |
+
+Wave 1 also exports the **read-only abstract interpreter (`interpret`)** (with taint invalidation on unmodeled calls) and **7 static reconnaissance probes (`probes` / `runProbes`)**.
+
+## Quick Start (3-Minute Zero-Network Verification)
+
+```bash
+git clone https://github.com/milesqi88/lensku-ast.git
+cd lensku-ast
+
+# 1. Install minimal Babel + TypeScript dependencies
+npm install
+
+# 2. Run JSDoc typecheck and the 222-test equivalence/fuzz suite
+npm run typecheck
+npm test
+
+# 3. Run the 4-case zero-network synthetic verification suite (< 1s)
+npm run verify:local
+```
+
+## CLI & Programmatic API
+
+```bash
+# Inspect obfuscation characteristics and applicable transforms
+npx lensku-ast profile examples/local-verify/01-string-array-junk.obf.js
+
+# Deterministically replay a recipe directory containing pipeline.json
+npx lensku-ast run <recipe-dir>
+```
+
+```js
+import { Pipeline, createContext, createRegistry, interpret } from 'lensku-ast';
+
+const pipe = new Pipeline({
+  registry: createRegistry(),
+  context: createContext({ logger: () => {} }),
+});
+
+pipe.load(sourceCode);
+pipe.apply('recover-control-flow', {
+  options: { strategy: 'packed-switch', structure: 'reloop', propagate: true, rename: true },
+});
+console.log(pipe.code);
+```
+
+## What `npm run verify:local` Checks
+
+`examples/local-verify/verify.mjs` runs 4 self-contained synthetic obfuscated fixtures (`01-string-array-junk`, `02-packed-switch-cfg`, `03-opcode-array-vm`, `04-simple-switch-charcode`) completely offline, verifying probe detection, structural reduction, and exact output/trace parity across **25/25 boundary inputs** in `node:vm`.
+
+## Roadmap & Licensing Boundary
+
+- **Wave 2 (planned)**: Polished interactive REPL workbench, additional reconnaissance probes aligned 1:1 with all `DispatcherShape` strategies, and scope-local decoder resolution.
+- **License**: Original source code, transforms, CLI, and synthetic tests are governed by **Lensku Personal Use License 1.0** (Source Available — free for personal non-commercial study and experimentation; contact `hi@milesqi.com` for organizational, commercial, or standalone redistribution licensing). Third-party npm dependencies remain under their respective MIT / ISC / Apache-2.0 licenses (`THIRD_PARTY_NOTICES.md`).

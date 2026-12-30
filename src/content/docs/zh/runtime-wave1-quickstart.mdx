@@ -1,0 +1,99 @@
+---
+title: Lensku Runtime Wave 1 零依赖本地仿真指南
+description: 零第三方 npm 依赖克隆运行 Lensku Runtime（Node.js >= 21），2 秒完成 8 组浏览器一致性断言，并通过原生 CDP 工具采集与对拍本地浏览器画像。
+locale: zh
+order: 40
+tool: runtime
+draft: false
+updatedAt: "2026-12-30"
+---
+
+**Lensku Runtime Wave 1** 现已以 **源码可见（Source Available）** 方式公开在 [github.com/milesqi88/lensku-runtime](https://github.com/milesqi88/lensku-runtime)。它基于 Node.js `node:vm` 与 **`profile × target`** 双轴解耦架构（内部 Loki 引擎内核），在纯 Node.js 中仿真浏览器 DOM/BOM 接口用于本地脚本行为对比，且 **0 个第三方 npm 依赖**。
+
+> **Wave 1 范围与安全边界**：要求 **Node.js `>= 21`**（`"dependencies": {}`，克隆即可运行、无需 `npm install`）。Wave 1 为纯库 + 本地工具链形态，不含 HTTP 服务。按照 Node.js 官方文档，`node:vm` **不是**面向不可信恶意代码的安全隔离沙箱，请仅对受控脚本运行，或在一次性容器/虚拟机中隔离执行（详见 `SECURITY.md`）。
+
+## 双轴解耦架构（`profile × target`）
+
+| 维度 | 目录 | 职责边界 |
+|---|---|---|
+| **`profile`** | `profiles/<name>/` | 浏览器版本与宿主机环境事实（`navigator`、`screen`、`window` 描述符、`CSSStyleDeclaration`、`plugins`、`performance.memory`、`webgl`、`timezone` 及可选 `provenance` 哈希） |
+| **`target`** | `targets/<name>/` | 执行上下文覆盖（`location`、初始 `cookie`、`initialDom` 与可选后置桩脚本） |
+
+真实本地浏览器画像与 `target.json` 默认被 `.gitignore` 忽略，避免机器指纹和会话状态进入 Git 仓库。
+
+## 快速上手（零依赖，2 秒跑通）
+
+```bash
+git clone https://github.com/milesqi88/lensku-runtime.git
+cd lensku-runtime
+
+# 1. 运行 15 项核心环境冒烟回归（无需 npm install）
+npm test
+
+# 2. 运行 8 组合成浏览器一致性验收（启用 V8 natives 语法）
+npm run verify:local
+
+# 3. 验证标准 Node.js 平稳降级模式（不带 --allow-natives-syntax）
+npm run verify:local:standard
+```
+
+## 编程接口示例
+
+```js
+'use strict';
+
+const { runInRuntime } = require('./index.js');
+
+const result = runInRuntime({
+  code: `
+    window.__out__ = {
+      href: location.href,
+      navOwnCount: Object.getOwnPropertyNames(navigator).length,
+      bodyTag: document.body.tagName,
+      chromeKeys: Object.keys(window.chrome),
+    };
+  `,
+  config: {
+    profile: '_example',
+    target: '_example',
+    proxy: false,
+    print: false,
+  },
+  pick: '__out__',
+});
+
+console.log(result);
+```
+
+根入口 `index.js` 导出三个中性 API：`createRuntimeCode(config, prelude)`、`runInRuntime(options)` 与 `loadProfileAndTarget(config)`。
+
+## 通过零依赖 CDP 工具采集与对拍本地画像
+
+内置的 `tools/cdp.js`、`tools/capture.js`、`tools/verify.js` 仅依赖 Node.js 原生 `fetch` 与 `WebSocket`：
+
+```bash
+# 1. 开启本地 Chromium/Chrome 远程调试端口
+chrome --remote-debugging-port=9222
+
+# 2. 从实时浏览器采集画像快照（默认 gitignored）
+node tools/capture.js my-local-chrome
+
+# 3. 后续检测浏览器升级、缩放比或内存限制是否发生漂移
+node tools/verify.js my-local-chrome
+```
+
+## `npm run verify:local` 8 组核心断言
+
+1. **Window 拓扑与内部符号隐藏**：`window === self === parent === top === frames`、`opener === null`，内部运行时符号不出现在 `Object.keys` / `Object.getOwnPropertyNames`。
+2. **Navigator 语义一致性**：自有属性为 0、原型 getter 直接调用抛 `TypeError`、`navigator.languages` 为本 realm 冻结数组。
+3. **DOM 与 iframe 生命周期**：`iframe.contentWindow` 未挂载时为 `null`、挂载后为 `[object Window]`、移除后恢复 `null`。
+4. **Blink CSS 具名属性**：驼峰属性在 own 名单，短横线属性支持 `in` 查询且不污染 own 列表。
+5. **原生 `Error` 与函数 `toString` 形态**：完整保留 `message`、`stack`、`instanceof` 与原生函数签名。
+6. **元素 `id` 反射与安全 DOM 查询**：与 `getElementById` 属性表同步，未知标签查询不抛异常。
+7. **`document.all` `[[IsHTMLDDA]]` 语义**：带 `--allow-natives-syntax` 时完整验证；标准 Node 模式下清晰提示 `SKIP` 并正常退出。
+8. **Target 覆盖与异常上下文保留**：脚本抛错后 `error.runtimeContext` 仍保留已写入的 `document.cookie`。
+
+## 后续规划与许可边界
+
+- **Wave 2（规划中）**：动态 DOM 树与元素零自有属性深度保真、可选 `127.0.0.1` + Token 鉴权本地 HTTP 服务，以及与 `Lensku Lab` 观测清单协议的联动。
+- **许可说明**：自研源码与工具链适用 **Lensku Personal Use License 1.0**（源码可见，个人非商业学习与实验免费；组织使用、商用及独立再分发请联系 `hi@milesqi.com`）。运行时零第三方 npm 依赖（见 `THIRD_PARTY_NOTICES.md`）。
