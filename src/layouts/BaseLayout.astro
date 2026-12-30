@@ -43,6 +43,7 @@ const localeInfo = LOCALE_MAP[locale];
 const dict = DICT[locale];
 const base = localeInfo.basePath;
 const currentPath = localePath(locale, pageSlug);
+const isHome = pageSlug === '';
 const canonicalUrl = absoluteUrl(currentPath);
 const ogImageUrl = absoluteUrl(OG_IMAGE_PATH);
 
@@ -67,6 +68,7 @@ const localeDocs = await getLocaleDocs(locale);
     <title>{heading} · {SITE_NAME}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#ffffff" />
+    {isHome && <meta name="ipure-verify" content="ipure-verify=UST3CaitayyK2G72O8locOrJ" />}
     {noindex && <meta name="robots" content="noindex,follow" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {!noindex && <link rel="canonical" href={canonicalUrl} />}
@@ -230,6 +232,13 @@ const localeDocs = await getLocaleDocs(locale);
         </nav>
         <small>© 2026 {SITE_NAME}</small>
       </div>
+      {
+        isHome && (
+          <div class="wrap footer-badge">
+            <a href="https://ipure.dev" target="_blank" rel="noopener"><img src="https://ipure.dev/card.svg?lang=zh&theme=auto&style=card&mask=1" alt="IPure IP Purity Card" width="460" height="132" loading="lazy" /></a>
+          </div>
+        )
+      }
     </footer>
 
     <dialog aria-label={dict.searchLabel}>
