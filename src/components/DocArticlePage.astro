@@ -2,9 +2,11 @@
 import { render } from 'astro:content';
 import SubpageLayout from '../layouts/SubpageLayout.astro';
 import VideoPlayer from './VideoPlayer.astro';
+import { DICT } from '../data/i18n';
 import { LOCALES, OG_IMAGE_PATH, absoluteUrl, localePath, resolveMediaUrl, type Locale } from '../data/site';
+import { TOOLS } from '../data/tools';
 import { docsJsonLd } from '../data/seo';
-import { docSlugFromId, getAllPublishedDocs, type DocEntry } from '../data/docs';
+import { docSlugFromId, getAllPublishedDocs, getLocaleDocs, type DocEntry } from '../data/docs';
 
 interface Props {
   entry: DocEntry;
@@ -12,6 +14,7 @@ interface Props {
 }
 
 const { entry, locale } = Astro.props;
+const dict = DICT[locale];
 const { Content, headings } = await render(entry);
 const slug = docSlugFromId(entry.id);
 const pageSlug = `docs/${slug}`;
@@ -23,6 +26,12 @@ const alternates = LOCALES.filter((loc) =>
   hreflang: loc.hreflang,
   path: localePath(loc.code, pageSlug),
 }));
+
+const parentTool = TOOLS.find((t) => t.id === entry.data.tool);
+const siblingDocs = (await getLocaleDocs(locale)).filter((d) => d.data.tool === entry.data.tool);
+const curIdx = siblingDocs.findIndex((d) => docSlugFromId(d.id) === slug);
+const prevDoc = curIdx > 0 ? siblingDocs[curIdx - 1] : null;
+const nextDoc = curIdx >= 0 && curIdx < siblingDocs.length - 1 ? siblingDocs[curIdx + 1] : null;
 
 const v = entry.data.video;
 const videoMeta = v
@@ -61,13 +70,40 @@ const videoMeta = v
   description={entry.data.description}
   tocHeadings={headings}
   alternates={alternates.length > 0 ? alternates : undefined}
+  activeTool={entry.data.tool}
+  hideDefaultActions={true}
   jsonLd={docsJsonLd(locale, entry.data.title, entry.data.description, pageSlug, {
     updatedAt: entry.data.updatedAt,
     video: videoMeta,
   })}
 >
-  <h1>{entry.data.title}</h1>
-  <p>{entry.data.description}</p>
+  <header class="doc-header">
+    <div class="doc-meta-row">
+      <nav class="doc-breadcrumb" aria-label="Breadcrumb">
+        <a href={localePath(locale, 'docs')}>{dict.navDocs}</a>
+        {
+          parentTool && (
+            <>
+              <span class="doc-crumb-sep" aria-hidden="true">/</span>
+              <a href={localePath(locale, parentTool.id)}>{parentTool.name}</a>
+            </>
+          )
+        }
+      </nav>
+      <div class="doc-meta-pills">
+        {entry.data.updatedAt && <span class="doc-date-pill">{dict.docUpdated} {entry.data.updatedAt}</span>}
+        {
+          parentTool?.aiRefPath && (
+            <a class="doc-ai-pill" href={parentTool.aiRefPath}>
+              {dict.aiSingleFileShort} · .txt
+            </a>
+          )
+        }
+      </div>
+    </div>
+    <h1 class="doc-title">{entry.data.title}</h1>
+    <p class="doc-lead">{entry.data.description}</p>
+  </header>
 
   {
     v && (
@@ -86,5 +122,39 @@ const videoMeta = v
     )
   }
 
-  <Content components={{ VideoPlayer }} />
+  <div class="doc-prose">
+    <Content components={{ VideoPlayer }} />
+  </div>
+
+  {
+    (prevDoc || nextDoc || parentTool) && (
+      <nav class="doc-pager" aria-label="Document pagination">
+        {prevDoc ? (
+          <a class="doc-pager-card" href={localePath(locale, `docs/${docSlugFromId(prevDoc.id)}`)}>
+            <span class="doc-pager-dir">← {dict.docPrev}</span>
+            <span class="doc-pager-title">{prevDoc.data.title}</span>
+          </a>
+        ) : parentTool ? (
+          <a class="doc-pager-card" href={localePath(locale, parentTool.id)}>
+            <span class="doc-pager-dir">← {parentTool.name}</span>
+            <span class="doc-pager-title">{dict.toolDocsHeading}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+
+        {nextDoc ? (
+          <a class="doc-pager-card doc-pager-next" href={localePath(locale, `docs/${docSlugFromId(nextDoc.id)}`)}>
+            <span class="doc-pager-dir">{dict.docNext} →</span>
+            <span class="doc-pager-title">{nextDoc.data.title}</span>
+          </a>
+        ) : parentTool?.aiRefPath ? (
+          <a class="doc-pager-card doc-pager-next doc-pager-ai" href={parentTool.aiRefPath}>
+            <span class="doc-pager-dir">{dict.aiRefBadge} →</span>
+            <span class="doc-pager-title">{dict.aiRefTitle}</span>
+          </a>
+        ) : null}
+      </nav>
+    )
+  }
 </SubpageLayout>

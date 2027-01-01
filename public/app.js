@@ -617,3 +617,82 @@ for (const btn of all('[data-copy-prompt]')) {
     }
   });
 }
+
+// Enhance Markdown/Shiki code blocks with top language bar + 1-click Copy button
+const articleEl = $('article');
+const copyLbl = (articleEl && articleEl.dataset.codeCopy) || 'Copy';
+const copiedLbl = (articleEl && articleEl.dataset.codeCopied) || 'Copied ✓';
+
+for (const pre of all('article pre.astro-code')) {
+  if (pre.closest('.code-block')) continue;
+  const lang = (pre.dataset.language || 'text').toLowerCase();
+  const wrapper = document.createElement('div');
+  wrapper.className = 'code-block';
+
+  const head = document.createElement('div');
+  head.className = 'code-block-head';
+
+  const langSpan = document.createElement('span');
+  langSpan.className = 'code-block-lang';
+  langSpan.textContent = lang === 'plaintext' ? 'text' : lang;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'code-copy-btn';
+  btn.textContent = copyLbl;
+
+  let timer = null;
+  btn.addEventListener('click', async () => {
+    const codeEl = pre.querySelector('code');
+    const text = (codeEl ? codeEl.textContent : pre.textContent) || '';
+    if (!text) return;
+    try {
+      await copyText(text);
+      btn.textContent = copiedLbl;
+      btn.classList.add('is-copied');
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        btn.textContent = copyLbl;
+        btn.classList.remove('is-copied');
+      }, 2000);
+    } catch (_) {
+      // ignore
+    }
+  });
+
+  head.append(langSpan, btn);
+  pre.parentNode.insertBefore(wrapper, pre);
+  wrapper.append(head, pre);
+}
+
+// Right-sidebar TOC active section highlight on scroll
+const tocLinks = all('.toc a[href^="#"]');
+if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+  const headingEls = tocLinks
+    .map((a) => {
+      const id = decodeURIComponent((a.getAttribute('href') || '').slice(1));
+      return { link: a, el: id ? document.getElementById(id) : null };
+    })
+    .filter((item) => item.el);
+
+  const setActive = (activeLink) => {
+    for (const a of tocLinks) a.classList.toggle('is-active', a === activeLink);
+  };
+
+  if (headingEls.length > 0) {
+    setActive(headingEls[0].link);
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          const match = headingEls.find((item) => item.el === visible[0].target);
+          if (match) setActive(match.link);
+        }
+      },
+      { rootMargin: '-90px 0px -70% 0px', threshold: 0 }
+    );
+    for (const item of headingEls) io.observe(item.el);
+  }
+}

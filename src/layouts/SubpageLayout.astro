@@ -5,7 +5,7 @@ import { DICT } from '../data/i18n';
 import { localePath, type Locale } from '../data/site';
 import { TOOLS } from '../data/tools';
 import { toolIconName } from '../data/icons';
-import { docSlugFromId, getLocaleDocs } from '../data/docs';
+import { docSlugFromId, getLocaleDocs, type DocEntry } from '../data/docs';
 
 export interface TocHeading {
   depth: number;
@@ -22,6 +22,8 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   tocHeadings?: TocHeading[];
   alternates?: Array<{ hreflang: string; path: string }>;
+  activeTool?: string;
+  hideDefaultActions?: boolean;
 }
 
 const {
@@ -33,6 +35,8 @@ const {
   jsonLd,
   tocHeadings = [],
   alternates,
+  activeTool,
+  hideDefaultActions = false,
 } = Astro.props;
 
 const dict = DICT[locale];
@@ -40,6 +44,22 @@ const base = localePath(locale);
 const localeDocs = await getLocaleDocs(locale);
 const filteredToc = tocHeadings.filter((h) => h.depth === 2 || h.depth === 3);
 const hasToc = filteredToc.length > 0;
+
+const docsByTool = new Map<string, DocEntry[]>();
+for (const entry of localeDocs) {
+  const key = entry.data.tool || 'general';
+  const list = docsByTool.get(key) ?? [];
+  list.push(entry);
+  docsByTool.set(key, list);
+}
+const generalDocs = docsByTool.get('general') ?? [];
+
+function shortDocTitle(title: string, toolName: string): string {
+  const trimmed = title.startsWith(toolName)
+    ? title.slice(toolName.length).replace(/^[\s·:\-—]+/, '')
+    : title;
+  return trimmed || title;
+}
 ---
 
 <BaseLayout
@@ -54,71 +74,124 @@ const hasToc = filteredToc.length > 0;
   <div class:list={['wrap', 'layout', hasToc && 'layout-with-toc']}>
     <aside aria-label="Documentation navigation">
       <a class={pageSlug === 'docs' ? 'current' : undefined} href={localePath(locale, 'docs')}>
-        <Icon name="book" size={19} />
+        <Icon name="book" size={18} />
         {dict.gettingStarted}
       </a>
 
+      <div class="aside-divider" aria-hidden="true"></div>
+
       {
-        TOOLS.map((tool) => (
-          <a
-            class:list={[tool.id, pageSlug === tool.id && 'current']}
-            href={localePath(locale, tool.id)}
-          >
-            <Icon name={toolIconName(tool.id)} size={19} />
-            {tool.name}
-          </a>
-        ))
+        TOOLS.map((tool) => {
+          const tDocs = docsByTool.get(tool.id) ?? [];
+          const isToolPage = pageSlug === tool.id;
+          const isToolActive = isToolPage || activeTool === tool.id;
+          const showExpanded = isToolActive || tDocs.length === 1;
+          return (
+            <div class:list={['aside-tool-branch', isToolActive && 'is-active-branch']}>
+              <a
+                class:list={[tool.id, isToolPage && 'current', isToolActive && !isToolPage && 'branch-parent']}
+                href={localePath(locale, tool.id)}
+              >
+                <Icon name={toolIconName(tool.id)} size={18} />
+                <span>{tool.name}</span>
+                {tDocs.length > 1 && <span class="aside-count">{tDocs.length}</span>}
+              </a>
+              {tDocs.length > 0 && showExpanded && (
+                <div class="aside-sub">
+                  {tDocs.map((entry) => {
+                    const slug = `docs/${docSlugFromId(entry.id)}`;
+                    return (
+                      <a
+                        class={pageSlug === slug ? 'current' : undefined}
+                        href={localePath(locale, slug)}
+                      >
+                        {shortDocTitle(entry.data.title, tool.name)}
+                      </a>
+                    );
+                  })}
+                </div>
+              )}
+              {tDocs.length > 1 && !showExpanded && (
+                <details class="aside-collapse">
+                  <summary>{dict.moreDocsHeading} ({tDocs.length})</summary>
+                  <div class="aside-sub">
+                    {tDocs.map((entry) => {
+                      const slug = `docs/${docSlugFromId(entry.id)}`;
+                      return (
+                        <a
+                          class={pageSlug === slug ? 'current' : undefined}
+                          href={localePath(locale, slug)}
+                        >
+                          {shortDocTitle(entry.data.title, tool.name)}
+                        </a>
+                      );
+                    })}
+                  </div>
+                </details>
+              )}
+            </div>
+          );
+        })
       }
 
       {
-        localeDocs.length > 0 && (
+        generalDocs.length > 0 && (
           <>
             <div class="aside-label">{dict.moreDocsHeading}</div>
-            {localeDocs.map((entry) => {
-              const slug = `docs/${docSlugFromId(entry.id)}`;
-              return (
-                <a class={pageSlug === slug ? 'current' : undefined} href={localePath(locale, slug)}>
-                  <Icon name="code" size={18} />
-                  {entry.data.title}
-                </a>
-              );
-            })}
+            <div class="aside-sub">
+              {generalDocs.map((entry) => {
+                const slug = `docs/${docSlugFromId(entry.id)}`;
+                return (
+                  <a class={pageSlug === slug ? 'current' : undefined} href={localePath(locale, slug)}>
+                    {entry.data.title}
+                  </a>
+                );
+              })}
+            </div>
           </>
         )
       }
+
+      <div class="aside-divider" aria-hidden="true"></div>
 
       <a
         class={pageSlug === 'license' ? 'current' : undefined}
         href={localePath(locale, 'license')}
       >
-        <Icon name="license" size={19} />
+        <Icon name="license" size={18} />
         {dict.navLicense}
       </a>
     </aside>
 
-    <article>
+    <article data-code-copy={dict.codeCopy} data-code-copied={dict.codeCopied}>
       <slot />
-      <div class="actions">
-        <a class="btn primary" href={`${base}#play`}>
-          <Icon name="code" size={18} />
-          {dict.navPlay}
-        </a>
-        <a class="btn" href={`${base}#tools`}>
-          <Icon name="grid" size={18} />
-          {dict.navTools}
-        </a>
-      </div>
+      {
+        !hideDefaultActions && (
+          <div class="actions">
+            <a class="btn primary" href={`${base}#play`}>
+              <Icon name="code" size={18} />
+              {dict.navPlay}
+            </a>
+            <a class="btn" href={`${base}#tools`}>
+              <Icon name="grid" size={18} />
+              {dict.navTools}
+            </a>
+          </div>
+        )
+      }
     </article>
 
     {
       hasToc && (
         <nav class="toc" aria-label={dict.tocHeading}>
           <div class="toc-title">{dict.tocHeading}</div>
-          {filteredToc.map((h) => (
-            <a class={h.depth === 3 ? 'depth-3' : undefined} href={`#${h.slug}`}>
-              {h.text}
-            </a>
-          ))}
+          <div class="toc-list">
+            {filteredToc.map((h) => (
+              <a class={h.depth === 3 ? 'depth-3' : undefined} href={`#${h.slug}`}>
+                {h.text}
+              </a>
+            ))}
+          </div>
         </nav>
       )
     }

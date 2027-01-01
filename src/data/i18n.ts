@@ -44,6 +44,12 @@ export interface LocaleDictionary {
   aiRefTitle: string;
   aiRefDesc: string;
   aiRefBadge: string;
+  docUpdated: string;
+  docPrev: string;
+  docNext: string;
+  codeCopy: string;
+  codeCopied: string;
+  aiSingleFileShort: string;
   owlLabel: string;
   licenseIntro: string;
   licenseTerms: LicenseTerm[];
@@ -97,6 +103,12 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     aiRefDesc:
       'Zero-fluff plain-text specification (capability boundaries, decision matrix, all plugin options & --json schemas) built for LLM context windows.',
     aiRefBadge: 'LLMs · Raw .txt',
+    docUpdated: 'Updated',
+    docPrev: 'Previous',
+    docNext: 'Next',
+    codeCopy: 'Copy',
+    codeCopied: 'Copied ✓',
+    aiSingleFileShort: 'AI .txt Reference',
     owlLabel: 'Lensku pixel owl — click to interact',
     licenseIntro:
       'Lensku public repositories are open source under the Apache License 2.0. You are free to use, modify, and distribute the code for personal and commercial projects.',
@@ -166,6 +178,12 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     aiRefDesc:
       '零修饰纯文本技术字典（能力边界、混淆→插件决策表、全量插件参数与 --json 返回结构），可直接喂给 AI Agent 上下文。',
     aiRefBadge: 'AI 专用 · 纯文本',
+    docUpdated: '更新于',
+    docPrev: '上一篇',
+    docNext: '下一篇',
+    codeCopy: '复制',
+    codeCopied: '已复制 ✓',
+    aiSingleFileShort: 'AI 纯文本手册',
     owlLabel: 'Lensku 像素猫头鹰 — 点击互动',
     licenseIntro:
       'Lensku 全系列公开仓库均采用 OSI 认证的 Apache License 2.0 开源协议，个人与商业项目均可免费使用、修改与分发。',
@@ -236,6 +254,12 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     aiRefDesc:
       '機能境界・決定テーブル・全オプション・--json スキーマを凝縮した LLM 向けプレーンテキスト仕様書です。',
     aiRefBadge: 'AI 向け · .txt',
+    docUpdated: '更新日',
+    docPrev: '前のページ',
+    docNext: '次のページ',
+    codeCopy: 'コピー',
+    codeCopied: '完了 ✓',
+    aiSingleFileShort: 'AI テキスト仕様',
     owlLabel: 'Lensku ピクセルフクロウ — クリックして遊ぶ',
     licenseIntro:
       'Lensku の公開リポジトリは OSI 承認の Apache License 2.0 によるオープンソースソフトウェアです。個人・商用を問わず無料で利用・改変・再配布できます。',
