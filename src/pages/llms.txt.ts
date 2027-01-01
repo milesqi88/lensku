@@ -32,6 +32,16 @@ export const GET: APIRoute = async () => {
     `- [Full Knowledge Digest](${SITE_ORIGIN}/llms-full.txt): Complete structured summary of Lensku tools, workflows, and licensing.`,
   ];
 
+  const aiRefTools = TOOLS.filter((t) => t.aiRefPath);
+  if (aiRefTools.length > 0) {
+    lines.push('', '## Per-Tool AI Technical References (Single-File)');
+    for (const tool of aiRefTools) {
+      lines.push(
+        `- [${tool.name} AI Reference](${absoluteUrl(tool.aiRefPath!)}): Complete single-file technical reference (capability boundaries, decision matrix, all options & --json schemas).`,
+      );
+    }
+  }
+
   if (enDocs.length > 0) {
     lines.push('', '## Guides & Video Tutorials');
     for (const entry of enDocs) {

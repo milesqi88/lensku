@@ -26,6 +26,7 @@ export interface ToolItem {
   repoUrl?: string;
   releaseUrl?: string;
   quickstartSlug?: string;
+  aiRefPath?: string;
   versionLabel?: string;
   operatingSystem?: string;
   copy: Record<Locale, ToolLocalizedCopy>;
@@ -189,6 +190,7 @@ Summarize the results and wait for my payload or JSONL trace to analyze.`,
     published: true,
     repoUrl: 'https://github.com/milesqi88/lensku-ast',
     quickstartSlug: 'docs/ast-wave1-quickstart',
+    aiRefPath: '/llms/ast.txt',
     versionLabel: 'Wave 1 (Node.js >= 20)',
     operatingSystem: 'Linux, macOS, Windows (Node.js >= 20)',
     copy: {
@@ -197,7 +199,7 @@ Summarize the results and wait for my payload or JSONL trace to analyze.`,
         desc: 'Generic JavaScript AST deobfuscation, control-flow recovery, and executable equivalence verification toolkit.',
         detail:
           'Wave 1 publishes the zero-site-coupling generic AST engine under Apache-2.0 with 18 built-in transforms, 3 pluggable DispatcherShape strategies (packed-switch, opcode-array, simple-switch), generic Relooper control-flow structuring, read-only abstract interpreter (interpret), 7 static reconnaissance probes, one-command auto-planner CLI (lensku-ast deobfuscate / profile / run / diff / verify), 222+ automated tests, and a 4-case zero-network synthetic differential verification suite.',
-        aiPrompt: `Clone https://github.com/milesqi88/lensku-ast.git into ./lensku-ast, run \`npm install\`, and read its AGENTS.md and skills/lensku-ast/SKILL.md.
+        aiPrompt: `Clone https://github.com/milesqi88/lensku-ast.git into ./lensku-ast, run \`npm install\`, and read its AGENTS.md, skills/lensku-ast/SKILL.md, and docs/ai-reference.md (online: https://lensku.com/llms/ast.txt).
 Then verify the CLI locally:
 1. Run \`npx lensku-ast deobfuscate examples/local-verify/01-string-array-junk.obf.js --json\` and inspect the size reduction and recovered code.
 2. Run \`npm run verify:local\` to confirm all 4 zero-network equivalence samples pass.
@@ -215,7 +217,7 @@ Report the summary and wait for the obfuscated JavaScript file I want you to pro
         desc: '通用 JavaScript AST 反混淆、控制流结构化还原与可执行等价验证工具集。',
         detail:
           'Wave 1 已采用 Apache-2.0 协议开源零站点耦合的通用 AST 引擎：内置 18 个通用变换、3 种可插拔 DispatcherShape（packed-switch / opcode-array / simple-switch）、通用 Relooper 控制流还原（支持不可约 CFG）、只读抽象解释器（interpret）、7 个静态特征探针与自动规划 CLI（lensku-ast deobfuscate / profile / run / diff / verify），配套 222+ 自动化测试与 4 个纯合成零外网差分验收样例。',
-        aiPrompt: `请先执行 \`git clone https://github.com/milesqi88/lensku-ast.git ./lensku-ast && cd lensku-ast && npm install\`，然后阅读仓库内的 AGENTS.md 和 skills/lensku-ast/SKILL.md。
+        aiPrompt: `请先执行 \`git clone https://github.com/milesqi88/lensku-ast.git ./lensku-ast && cd lensku-ast && npm install\`，然后阅读仓库内的 AGENTS.md、skills/lensku-ast/SKILL.md 以及 docs/ai-reference.md（在线纯文本：https://lensku.com/llms/ast.txt）。
 接着帮我完成本地验活：
 1. 运行 \`npx lensku-ast deobfuscate examples/local-verify/01-string-array-junk.obf.js --json\` 查看体积缩减与还原代码；
 2. 运行 \`npm run verify:local\` 确认 4 组零外网等价性样例全部通过。
@@ -233,7 +235,7 @@ Report the summary and wait for the obfuscated JavaScript file I want you to pro
         desc: '汎用 JavaScript AST 難読化解除・制御フロー復元・実行等価性検証ツールキットです。',
         detail:
           'Wave 1 では Apache-2.0 のもと 18 個の汎用トランスフォーム、3 種のプラガブル DispatcherShape（packed-switch / opcode-array / simple-switch）、汎用 Relooper 制御フロー復元、読み取り専用抽象解釈（interpret）、7 つの静的プローブ、自動プランナー CLI（lensku-ast deobfuscate / profile / run / diff / verify）、222+ テストを公開しています。',
-        aiPrompt: `https://github.com/milesqi88/lensku-ast.git を ./lensku-ast に git clone して \`npm install\` を実行し、AGENTS.md と skills/lensku-ast/SKILL.md を読んでください。
+        aiPrompt: `https://github.com/milesqi88/lensku-ast.git を ./lensku-ast に git clone して \`npm install\` を実行し、AGENTS.md・skills/lensku-ast/SKILL.md・docs/ai-reference.md（オンライン: https://lensku.com/llms/ast.txt）を読んでください。
 その後ローカル検証を実行してください：
 1. \`npx lensku-ast deobfuscate examples/local-verify/01-string-array-junk.obf.js --json\`
 2. \`npm run verify:local\`

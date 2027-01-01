@@ -5,6 +5,7 @@ import Icon from './Icon.astro';
 import { DICT } from '../data/i18n';
 import { localePath, type Locale } from '../data/site';
 import { getToolById, type ToolId } from '../data/tools';
+import { docSlugFromId, getLocaleDocs } from '../data/docs';
 import { toolJsonLd } from '../data/seo';
 
 interface Props {
@@ -16,6 +17,8 @@ const { locale, toolId } = Astro.props;
 const dict = DICT[locale];
 const tool = getToolById(toolId);
 const copy = tool.copy[locale];
+const toolDocs = (await getLocaleDocs(locale)).filter((entry) => entry.data.tool === tool.id);
+const showDocsHub = toolDocs.length > 1 || Boolean(tool.aiRefPath);
 ---
 
 <SubpageLayout
@@ -77,6 +80,34 @@ const copy = tool.copy[locale];
           </button>
         </div>
         <pre class="ai-prompt-pre"><code data-copy-source>{copy.aiPrompt}</code></pre>
+      </section>
+    )
+  }
+
+  {
+    showDocsHub && (
+      <section class="docs-hub" aria-label={dict.toolDocsHeading}>
+        <h2>{dict.toolDocsHeading}</h2>
+        <div class="docs-hub-grid">
+          {toolDocs.map((entry) => (
+            <a class="docs-hub-card" href={localePath(locale, `docs/${docSlugFromId(entry.id)}`)}>
+              <div class="docs-hub-card-top">
+                <span class="docs-hub-card-title">{entry.data.title}</span>
+              </div>
+              <p class="docs-hub-card-desc">{entry.data.description}</p>
+            </a>
+          ))}
+          {tool.aiRefPath && (
+            <a class="docs-hub-card docs-hub-ai" href={tool.aiRefPath}>
+              <div class="docs-hub-card-top">
+                <span class="docs-hub-card-title">{dict.aiRefTitle}</span>
+                <span class="docs-hub-badge">{dict.aiRefBadge}</span>
+              </div>
+              <p class="docs-hub-card-desc">{dict.aiRefDesc}</p>
+              <code class="docs-hub-url">{tool.aiRefPath}</code>
+            </a>
+          )}
+        </div>
       </section>
     )
   }
