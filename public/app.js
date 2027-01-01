@@ -561,3 +561,59 @@ for (const btn of all('.video-facade[data-embed-url]')) {
     btn.replaceWith(iframe);
   });
 }
+
+// One-click copy for AI Agent starter prompts on tool pages
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) {
+      // Fall through to execCommand fallback when clipboard permission is unavailable
+    }
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.top = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  const ok = document.execCommand('copy');
+  ta.remove();
+  if (!ok) throw new Error('copy_failed');
+  return true;
+}
+
+for (const btn of all('[data-copy-prompt]')) {
+  let resetTimer = null;
+  btn.addEventListener('click', async () => {
+    const card = btn.closest('.ai-prompt-card');
+    const src = card ? card.querySelector('[data-copy-source]') : null;
+    const text = src ? src.textContent || '' : '';
+    if (!text) return;
+    try {
+      await copyText(text);
+      const copied = btn.dataset.copiedLabel || 'Copied ✓';
+      const orig = btn.dataset.copyLabel || 'Copy Prompt';
+      btn.textContent = copied;
+      btn.classList.add('is-copied');
+      if (resetTimer) clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('is-copied');
+      }, 2200);
+    } catch (_) {
+      // Fallback: select the code block so the user can press Ctrl/Cmd+C
+      if (src) {
+        const range = document.createRange();
+        range.selectNodeContents(src);
+        const sel = window.getSelection();
+        if (sel) {
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      }
+    }
+  });
+}

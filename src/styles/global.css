@@ -2081,3 +2081,89 @@ footer small {
     animation: none !important;
   }
 }
+
+/* AI-First 1-click Copy Prompt Card on tool detail pages */
+.ai-prompt-card {
+  margin: 28px 0 34px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(56, 76, 245, 0.28);
+  background: linear-gradient(180deg, #f5f8ff 0%, #ffffff 100%);
+  box-shadow: 0 8px 24px rgba(16, 25, 54, 0.06);
+}
+
+.ai-prompt-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.ai-prompt-title {
+  margin: 0 0 6px !important;
+  font-size: 1.18rem !important;
+  color: var(--ink);
+}
+
+.ai-prompt-sub {
+  margin: 0 !important;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.ai-copy-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ai-copy-btn.is-copied {
+  background: #0d9488 !important;
+  border-color: #0d9488 !important;
+  color: #ffffff !important;
+}
+
+.ai-prompt-pre {
+  margin: 0 !important;
+  padding: 16px 18px !important;
+  border-radius: 12px;
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border: 1px solid #1e293b;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.86rem;
+  line-height: 1.62;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ai-prompt-pre code {
+  background: transparent !important;
+  color: #f1f5f9 !important;
+  padding: 0 !important;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.ai-prompt-pre::selection,
+.ai-prompt-pre *::selection {
+  background: rgba(56, 76, 245, 0.55);
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .ai-prompt-card {
+    padding: 16px;
+  }
+  .ai-prompt-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ai-copy-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

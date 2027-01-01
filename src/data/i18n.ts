@@ -36,6 +36,10 @@ export interface LocaleDictionary {
   viewOnGithub: string;
   latestRelease: string;
   quickstartGuide: string;
+  aiQuickstartTitle: string;
+  aiQuickstartSub: string;
+  copyPrompt: string;
+  copiedPrompt: string;
   owlLabel: string;
   licenseIntro: string;
   licenseTerms: LicenseTerm[];
@@ -79,6 +83,11 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     viewOnGithub: 'View repository on GitHub',
     latestRelease: 'Release v0.2.1',
     quickstartGuide: 'Quickstart guide',
+    aiQuickstartTitle: 'Start with Your AI Agent (Recommended)',
+    aiQuickstartSub:
+      'Click Copy and paste into Claude Code, Codex, Cursor, or Antigravity — your agent will clone the repo, read AGENTS.md, set up the environment, and run verification automatically.',
+    copyPrompt: 'Copy Prompt',
+    copiedPrompt: 'Copied ✓',
     owlLabel: 'Lensku pixel owl — click to interact',
     licenseIntro:
       'Lensku public repositories are open source under the Apache License 2.0. You are free to use, modify, and distribute the code for personal and commercial projects.',
@@ -138,6 +147,11 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     viewOnGithub: '查看 GitHub 仓库',
     latestRelease: '查看 v0.2.1 发行版',
     quickstartGuide: '查看快速上手指南',
+    aiQuickstartTitle: '用 AI Agent 一键上手（推荐）',
+    aiQuickstartSub:
+      '点击「一键复制」直接粘贴给 Claude Code / Codex / Cursor / Antigravity —— Agent 会从 git clone 开始，自动阅读 AGENTS.md、装好环境并完成本地验活。',
+    copyPrompt: '一键复制',
+    copiedPrompt: '已复制 ✓',
     owlLabel: 'Lensku 像素猫头鹰 — 点击互动',
     licenseIntro:
       'Lensku 全系列公开仓库均采用 OSI 认证的 Apache License 2.0 开源协议，个人与商业项目均可免费使用、修改与分发。',
@@ -198,6 +212,11 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     viewOnGithub: 'GitHub リポジトリを見る',
     latestRelease: 'リリース v0.2.1',
     quickstartGuide: 'クイックスタートを見る',
+    aiQuickstartTitle: 'AI エージェントで始める（推奨）',
+    aiQuickstartSub:
+      'コピーして Claude Code / Codex / Cursor / Antigravity に貼り付けるだけで、git clone から AGENTS.md の読み込み・環境構築・検証まで自動実行します。',
+    copyPrompt: 'プロンプトをコピー',
+    copiedPrompt: 'コピーしました ✓',
     owlLabel: 'Lensku ピクセルフクロウ — クリックして遊ぶ',
     licenseIntro:
       'Lensku の公開リポジトリは OSI 承認の Apache License 2.0 によるオープンソースソフトウェアです。個人・商用を問わず無料で利用・改変・再配布できます。',

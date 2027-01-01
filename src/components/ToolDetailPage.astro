@@ -58,6 +58,29 @@ const copy = tool.copy[locale];
     )
   }
 
+  {
+    copy.aiPrompt && (
+      <section class="ai-prompt-card" aria-label={dict.aiQuickstartTitle}>
+        <div class="ai-prompt-head">
+          <div>
+            <h2 class="ai-prompt-title">{dict.aiQuickstartTitle}</h2>
+            <p class="ai-prompt-sub">{dict.aiQuickstartSub}</p>
+          </div>
+          <button
+            type="button"
+            class="btn primary ai-copy-btn"
+            data-copy-prompt
+            data-copy-label={dict.copyPrompt}
+            data-copied-label={dict.copiedPrompt}
+          >
+            {dict.copyPrompt}
+          </button>
+        </div>
+        <pre class="ai-prompt-pre"><code data-copy-source>{copy.aiPrompt}</code></pre>
+      </section>
+    )
+  }
+
   <h2>{copy.head}</h2>
   <ol>
     {copy.steps.map((step) => <li>{step}</li>)}
