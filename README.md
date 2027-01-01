@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://lensku.com/">
+    <img src="./brand/banners/social-preview-1280x640.png" alt="Lensku — See the web through code." width="100%" />
+  </a>
+</p>
+
 # Lensku Website
 
 Official trilingual website and documentation platform for **Lensku** (`https://lensku.com`) — built with **Astro (static output)** + **MDX Content Collections**.
