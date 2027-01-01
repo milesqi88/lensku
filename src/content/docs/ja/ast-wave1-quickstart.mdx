@@ -5,10 +5,10 @@ locale: ja
 order: 30
 tool: ast
 draft: false
-updatedAt: "2026-12-30"
+updatedAt: "2027-01-01"
 ---
 
-**Lensku AST Wave 1** は [github.com/milesqi88/lensku-ast](https://github.com/milesqi88/lensku-ast) にて **Source Available** として公開されています。宣言的な `pipeline.json` レシピとプラガブルな `DispatcherShape` 境界により、**汎用的な JavaScript AST 難読化解除・制御フロー復元・実行等価性検証**を行うツールキットです。
+**Lensku AST Wave 1** は **Apache License 2.0** のオープンソースソフトウェアとして [github.com/milesqi88/lensku-ast](https://github.com/milesqi88/lensku-ast) で公開されています。宣言的な `pipeline.json` レシピとプラガブルな `DispatcherShape` 境界により、**汎用的な JavaScript AST 難読化解除・制御フロー復元・実行等価性検証**を行うツールキットです。
 
 > **対象範囲とセキュリティ境界（Wave 1）**：**Node.js `>= 20`** が必要で、実行時依存は最小限の Babel 4 パッケージのみです。一部トランスフォームは抽出したデコーダ片を `node:vm`（タイムアウト `LENSKU_AST_SANDBOX_TIMEOUT` 付き）で評価します。`node:vm` は悪意ある入力に対するセキュリティサンドボックスではないため、信頼できないスクリプトは必ずコンテナや隔離環境内で解析してください。
 
@@ -54,6 +54,9 @@ npm run verify:local
 ## CLI とプログラマティック API
 
 ```bash
+# 自動プランナーで 1 コマンド難読化解除
+npx lensku-ast deobfuscate examples/local-verify/01-string-array-junk.obf.js
+
 # 難読化パターンと適用可能なトランスフォームを解析
 npx lensku-ast profile examples/local-verify/01-string-array-junk.obf.js
 
@@ -79,4 +82,4 @@ console.log(pipe.code);
 ## ロードマップとライセンス境界
 
 - **Wave 2（予定）**：対話型 REPL ワークベンチの刷新、全 `DispatcherShape` に対応するプローブ拡充、スコープローカルデコーダ解析。
-- **ライセンス**：独自エンジン・トランスフォーム・CLI・検証テストには **Lensku Personal Use License 1.0**（Source Available：個人の非営利学習・実験は無料、組織・商用・独立配布は `hi@milesqi.com` まで事前連絡）が適用されます。サードパーティ npm 依存は各 MIT / ISC / Apache-2.0 ライセンスに従います（`THIRD_PARTY_NOTICES.md`）。
+- **ライセンス**：独自エンジン・トランスフォーム・CLI・検証テストは **Apache License 2.0**（`LICENSE` + `NOTICE`）によるオープンソースで、個人・商用を問わず無料で利用できます（`Lensku` の商標権は第 6 条により留保）。サードパーティ npm 依存は各 MIT / ISC / Apache-2.0 ライセンスに従います（`THIRD_PARTY_NOTICES.md`）。商用サポート：`hi@milesqi.com`。

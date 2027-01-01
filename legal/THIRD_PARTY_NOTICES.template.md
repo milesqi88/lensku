@@ -6,7 +6,7 @@
 
 This repository contains two distinct categories of material:
 
-1. **Original Lensku Code (`Lensku Personal Use License 1.0`)**  
+1. **Original Lensku Code (`Apache License 2.0`)**  
    Original scripts, tooling, documentation, and new files authored by Lensku / Miles Qi. Governed by [`LICENSE`](./LICENSE).
 2. **Upstream & Third-Party Components / Patches**  
    Patches against upstream projects (such as Chromium / Blink) and third-party libraries, fonts, codecs, or test fixtures remain governed by their respective upstream licenses listed below. Nothing in `LICENSE` restricts rights granted under those upstream licenses.

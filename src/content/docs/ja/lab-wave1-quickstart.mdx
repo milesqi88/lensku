@@ -5,10 +5,10 @@ locale: ja
 order: 20
 tool: lab
 draft: false
-updatedAt: "2026-12-27"
+updatedAt: "2027-01-01"
 ---
 
-**Lensku Lab Wave 1** は [github.com/milesqi88/lensku-lab](https://github.com/milesqi88/lensku-lab) にて **Source Available** として公開されています。Blink および V8 エンジン層で **Web API テレメトリと決定論的リプレイ**を直接記録し、スイッチ未指定時はゼロオーバーヘッド、JS プロトタイプ層には一切フックを残しません。
+**Lensku Lab Wave 1** は **Apache License 2.0** のオープンソースソフトウェアとして [github.com/milesqi88/lensku-lab](https://github.com/milesqi88/lensku-lab) で公開されています。Blink および V8 エンジン層で **Web API テレメトリと決定論的リプレイ**を直接記録し、スイッチ未指定時はゼロオーバーヘッド、JS プロトタイプ層には一切フックを残しません。
 
 > **Wave 1 の対象範囲**：ベースは純粋なアップストリーム **Chromium `149.0.7827.200`**（Linux Stable / x64 セルフビルド・指紋パッチ非依存）です。Wave 1 にビルド済みバイナリは含まれません。標準ビルド設定はフリーコーデック（`proprietary_codecs=false`、`ffmpeg_branding="Chromium"`、`enable_widevine=false`）、Python ツールは **Python 3.11+ 標準ライブラリのみ（外部必須依存 0 件）** で動作します。Lensku Lab は独立プロジェクトであり、Google LLC および Google Chrome とは無関係です。
 
@@ -73,4 +73,4 @@ python3 examples/local-observe/run_demo.py
 
 - **Wave 2（予定）**：独立した `patches/lgpl/`（`document.cc` / `xml_http_request.cc` / `event.cc` を `LGPL-2.0-or-later` 明示で分離）、デバッグ向けローカル上書きパッチ、MCP サーバー、`127.0.0.1` 限定ローカル WebUI。
 - **Wave 3（予定）**：`lensku-browser` や Lensku Runtime との任意連携およびビルド済みパッケージのコンプライアンス整備。
-- **ライセンス**：独自スクリプト・CLI・デコーダ・ドキュメントには **Lensku Personal Use License 1.0**（Source Available：個人の非営利学習・実験は無料、組織・商用・独立配布は `hi@milesqi.com` まで事前連絡）が適用されます。`patches/` 配下のパッチはすべて元の BSD-2-Clause / BSD-3-Clause ライセンスに従います。
+- **ライセンス**：独自スクリプト・CLI・デコーダ・ドキュメントは **Apache License 2.0**（`LICENSE` + `NOTICE`）によるオープンソースで、個人・商用を問わず無料で利用できます（`Lensku` の商標権は第 6 条により留保）。`patches/` 配下のパッチはすべて元の BSD-2-Clause / BSD-3-Clause ライセンスに従います。商用サポート：`hi@milesqi.com`。

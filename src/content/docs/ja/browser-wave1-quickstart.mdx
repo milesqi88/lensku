@@ -1,20 +1,39 @@
 ---
-title: Lensku Browser Wave 1 クイックスタート
-description: Linux x64 環境で Chromium 149 に 12 個の純粋 BSD パッチを適用・ビルドし、外部通信不要の 3 分ローカル検証を実行する手順です。
+title: Lensku Browser クイックスタート（v0.2.1）
+description: ビルド済み Linux x64 バイナリ・Docker・ローカル WebUI・認証付きプロキシ中継・13 ツール MCP サーバーで Lensku Browser v0.2.1 を 3 分で起動する手順です。
 locale: ja
 order: 10
 tool: browser
 draft: false
-updatedAt: "2026-12-29"
+updatedAt: "2027-01-01"
 ---
 
-**Lensku Browser `v0.1.0`（Wave 1 正式リリース）** は [github.com/milesqi88/lensku-browser](https://github.com/milesqi88/lensku-browser)（[Release `v0.1.0`](https://github.com/milesqi88/lensku-browser/releases/tag/v0.1.0)）にて **Source Available** として公開されています。47 GB の Chromium ソース全体は含めず、固定バージョン向けの最小パッチ集、ビルドスクリプト、Python 製 Profile Manager、外部ネットワーク不要のローカル検証ツールのみを管理しています。
+**Lensku Browser `v0.2.1`** は **Apache License 2.0** のオープンソースソフトウェアとして [github.com/milesqi88/lensku-browser](https://github.com/milesqi88/lensku-browser)（[Release `v0.2.1`](https://github.com/milesqi88/lensku-browser/releases/tag/v0.2.1)）で公開されています。12 個の純粋 BSD Chromium `149.0.7827.200` パッチに加え、**197 MB のビルド済み Linux x64 アーカイブ**、クロスプラットフォーム Profile Manager、ローカル WebUI、認証付き HTTP/SOCKS5 プロキシ中継、Docker 対応、13 ツール MCP サーバーを備えています。
 
-> **Wave 1 の対象範囲**：対象ベースは **Chromium `149.0.7827.200`**（Linux Stable / x64 セルフビルド）です。Wave 1 にはビルド済みインストーラーは含まれません。標準ビルド設定はフリーコーデック（`proprietary_codecs=false`、`ffmpeg_branding="Chromium"`、`enable_widevine=false`）です。Lensku Browser は独立したプロジェクトであり、Google LLC および Google Chrome とは無関係です。
+> **対象範囲とコンプライアンス**：対象ベースは **Chromium `149.0.7827.200`** です。標準ビルドおよび Linux x64 ビルド済みバイナリはフリーコーデック（`proprietary_codecs=false`、`ffmpeg_branding="Chromium"`、`enable_widevine=false`、動的 LGPL `libffmpeg.so`）を使用します。Lensku Browser は独立したプロジェクトであり、Google LLC および Google Chrome とは無関係です。
 
-## 収録カーネルパッチ（純粋 BSD-2 / BSD-3 の 12 件）
+## 方法 A：ビルド不要で 3 分スタート（Linux x64 バイナリ / WSL2 / Docker）
 
-Wave 1 の 12 パッチはいずれも BSD-2-Clause / BSD-3-Clause の Chromium/Blink ファイルのみを対象とし（LGPL ファイル 0 件）、各パッチは元のアップストリームライセンスに従います。
+[Release `v0.2.1`](https://github.com/milesqi88/lensku-browser/releases/tag/v0.2.1) から `lensku-browser-linux-x64.tar.gz` と `.sha256` を取得します：
+
+```bash
+git clone https://github.com/milesqi88/lensku-browser.git
+cd lensku-browser
+
+sha256sum -c lensku-browser-linux-x64.tar.gz.sha256
+mkdir -p /opt/lensku-browser
+tar -xzf lensku-browser-linux-x64.tar.gz -C /opt/lensku-browser
+
+pip install -e .
+lensku-browser doctor
+lensku-browser webui --open
+```
+
+- **Windows 向け起動**：`scripts/start-webui.bat` / `scripts/start-lab.bat` をダブルクリックして起動できます（WSL2 / `docker compose up` にも対応）。
+- **認証付きプロキシ中継**：`http(s)://user:pass@host:port` および `socks5(h)://` に対応し、`lensku-browser test-proxy` と WebUI の疎通テストから資格情報をコマンドラインに露出させず検証できます。
+- **AI Agent 向け MCP サーバー**：`lensku-browser mcp` でゼロ SDK の 13 ツール stdio JSON-RPC サーバーを起動できます。
+
+## 方法 B：ソースからのセルフビルド（純粋 BSD-2 / BSD-3 の 12 パッチ）
 
 | パッチ | 対象サーフェス | 動作概要 |
 |---|---|---|
@@ -31,41 +50,20 @@ Wave 1 の 12 パッチはいずれも BSD-2-Clause / BSD-3-Clause の Chromium/
 | `0012-analyser-frequency-noise.patch` | `AnalyserNode` | 周波数領域の float / byte API 間で一貫したノイズ |
 | `0017-canvas-toblob-noise.patch` | Canvas `toBlob` | `toBlob`・`toDataURL`・`getImageData` の 3 経路を完全一致 |
 
-## クイックスタート（Linux x64）
-
 ```bash
-git clone https://github.com/milesqi88/lensku-browser.git
-cd lensku-browser
-
-# 1. 固定バージョン Chromium 149.0.7827.200 を取得
 bash scripts/pull-chromium.sh
-
-# 2. 12 個の純粋 BSD パッチを適用（冪等再実行に対応）
 bash scripts/apply-patches.sh ~/chromium/src
-
-# 3. フリーコーデック標準設定でビルド
 bash scripts/build.sh ~/chromium/src
-
-# 4. Python ツールを導入し、外部通信不要の 3 分ローカル検証を実行（19/19 アサーション）
-uv sync
-uv run python3 examples/local-verify/run_demo.py
-
-# 任意：ローカル HTTPS + TLS JA3/JA4 検出ラボを起動（実測 88/88 fails=0 warns=0）
-uv run python3 tools/lab-server.py --port 8443
 ```
 
-`lensku_browser.py` は `presets` / `create` / `list` / `show` / `update` / `launch` / `ps` / `selfcheck` / `stop` / `delete` の全ライフサイクル、`O_EXCL` 単一インスタンスリース、ホスト `LANGUAGE` 環境変数の分離、および `--disable-field-trial-config` 自動付与に対応しています。
+## ローカル検証スイート
 
-## ローカル検証スイートのチェック項目
+```bash
+uv run python3 examples/local-verify/run_demo.py   # 19/19 PASS
+lensku-browser lab                                  # 88/88 fails=0 warns=0
+python3 -m unittest discover -s tests -v           # 14/14 PASS
+```
 
-- **`examples/local-verify/run_demo.py`（`19/19 PASS`）** は `127.0.0.1` 上でローカルテストページ `probe.html` を配信し、2 つの分離プロファイル（`demo_win` / `demo_mac`）の比較と再起動テストを自動検証します：
-  1. **分離性**：OS、コア数、WebGL、Canvas、Audio の各ハッシュがプロファイルごとに分離されていること。
-  2. **再現性**：`demo_win` を再起動しても全フィンガープリントハッシュが一致すること。
-  3. **内部整合性**：HTTP `Sec-CH-UA-Platform`・JS `userAgentData.platform`・`navigator.platform` の一致、Canvas 3 経路（`toDataURL` / `getImageData` / `toBlob`）のピクセル完全一致、`navigator.webdriver === false`。
-- **`tools/detection-lab.html`（`tools/lab-server.py` 経由で `88/88`・`fails=0`・`warns=0`）** は Wave 1 のコア項目と今後の参考項目を分離してローカル検証できます。
+## ライセンス
 
-## ロードマップとライセンス境界
-
-- **`v0.2.0`（ルート A・進行中）**：純粋 BSD の Wave 1 基盤の上で導入ハードルを下げる開発を優先 — クロスプラットフォーム対応（Linux/macOS/Windows）、内蔵ローカル WebUI（`lensku-browser webui`）、認証付き HTTP(S)/SOCKS5 ローカルプロキシ中継、`lensku-browser doctor` と Playwright / Puppeteer / CDP テンプレート、クリーンな Linux / Docker パッケージング。
-- **Wave 2 / Wave 3（予定）**：残りの環境パッチ（LGPL 分離済み `mouse_event.cc` を含む）、ヒューマンライク入力、AI Agent 向け MCP サーバー、クロスプラットフォーム WebGPU プロファイル。
-- **ライセンス**：独自スクリプト、Python Profile Manager（`lensku_browser.py`、`src/`）および検証ツールには **Lensku Personal Use License 1.0**（Source Available：個人の非営利学習・実験は無料、組織・商用・独立配布は `hi@milesqi.com` まで事前連絡）が適用されます。`patches/` 配下のパッチはすべて元の BSD-2-Clause / BSD-3-Clause ライセンスに従います。
+独自スクリプト・Profile Manager・WebUI・プロキシ中継・MCP サーバー・ドキュメントは **Apache License 2.0**（`LICENSE` + `NOTICE`）によるオープンソースで、個人・商用を問わず無料で利用できます（`Lensku` の商標権は第 6 条により留保）。`patches/` 配下のパッチは元の BSD-2-Clause / BSD-3-Clause、ビルド済みアーカイブ同梱の動的 `libffmpeg.so` は LGPL 2.1 に従います（`THIRD_PARTY_NOTICES.md`）。商用サポートのご相談は `hi@milesqi.com` まで。

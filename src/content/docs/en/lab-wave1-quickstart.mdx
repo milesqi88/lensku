@@ -5,10 +5,10 @@ locale: en
 order: 20
 tool: lab
 draft: false
-updatedAt: "2026-12-27"
+updatedAt: "2027-01-01"
 ---
 
-**Lensku Lab Wave 1** is published as a **Source Available** repository at [github.com/milesqi88/lensku-lab](https://github.com/milesqi88/lensku-lab). It provides engine-level **Browser Runtime Observability, Web API Telemetry, and Deterministic Replay** directly inside Blink and V8 — inert when switches are omitted and leaving zero JavaScript-layer prototype hooks.
+**Lensku Lab Wave 1** is open-source software licensed under the **Apache License 2.0** at [github.com/milesqi88/lensku-lab](https://github.com/milesqi88/lensku-lab). It provides engine-level **Browser Runtime Observability, Web API Telemetry, and Deterministic Replay** directly inside Blink and V8 — inert when switches are omitted and leaving zero JavaScript-layer prototype hooks.
 
 > **Scope & Platform (Wave 1):** Pinned to vanilla upstream **Chromium `149.0.7827.200`** (Linux Stable, x64 self-build; zero dependency on fingerprint patches). Prebuilt installers are not included in Wave 1. Default builds use free codecs (`proprietary_codecs=false`, `ffmpeg_branding="Chromium"`, `enable_widevine=false`). Python tooling uses **100% Python 3.11+ standard library** with zero mandatory third-party packages. Lensku Lab is an independent project and is not affiliated with Google LLC or Google Chrome.
 
@@ -73,4 +73,4 @@ python3 examples/local-observe/run_demo.py
 
 - **Wave 2 (planned)**: Isolated `patches/lgpl/` (`document.cc`, `xml_http_request.cc`, `event.cc` under explicit `LGPL-2.0-or-later`), active debugging/local script override patches, MCP server, and a `127.0.0.1`-only local WebUI inspector.
 - **Wave 3 (planned)**: Optional ecosystem integration with `lensku-browser` and Lensku Runtime, plus compliance-reviewed prebuilt release pipelines.
-- **License**: Original scripts, CLI, decoders, and documentation are governed by **Lensku Personal Use License 1.0** (Source Available — free for personal non-commercial study and experimentation; contact `hi@milesqi.com` for organizational, commercial, or standalone redistribution licensing). All files under `patches/` remain governed by their respective upstream BSD-2-Clause / BSD-3-Clause licenses.
+- **License**: Original scripts, CLI, decoders, and documentation are open source under the **Apache License 2.0** (`LICENSE` + `NOTICE`) — free for personal and commercial use (`Lensku` trademarks reserved under Section 6). All files under `patches/` remain governed by their respective upstream BSD-2-Clause / BSD-3-Clause licenses. Commercial support: `hi@milesqi.com`.

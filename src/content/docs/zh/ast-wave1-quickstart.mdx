@@ -5,10 +5,10 @@ locale: zh
 order: 30
 tool: ast
 draft: false
-updatedAt: "2026-12-30"
+updatedAt: "2027-01-01"
 ---
 
-**Lensku AST Wave 1** 现已以 **源码可见（Source Available）** 方式公开在 [github.com/milesqi88/lensku-ast](https://github.com/milesqi88/lensku-ast)。它提供一套**通用 JavaScript AST 反混淆、控制流结构化还原与可执行等价验证工具集**，围绕声明式 `pipeline.json` 配方与可插拔 `DispatcherShape` 边界构建，零站点耦合。
+**Lensku AST Wave 1** 已采用 **Apache License 2.0** 协议开源在 [github.com/milesqi88/lensku-ast](https://github.com/milesqi88/lensku-ast)。它提供一套**通用 JavaScript AST 反混淆、控制流结构化还原与可执行等价验证工具集**，围绕声明式 `pipeline.json` 配方与可插拔 `DispatcherShape` 边界构建，零站点耦合。
 
 > **Wave 1 范围与安全边界**：要求 **Node.js `>= 20`**，仅依赖 4 个精简 Babel 运行时包（`@babel/parser`、`@babel/traverse`、`@babel/generator`、`@babel/types`）。部分解码变换会在 `node:vm` 中带超时（`LENSKU_AST_SANDBOX_TIMEOUT`）求值提取出的片段；按照 Node.js 官方安全指引，`node:vm` **不是**防御恶意代码的安全沙箱，分析不可信脚本时请在容器或隔离进程中运行。
 
@@ -54,6 +54,9 @@ npm run verify:local
 ## CLI 与编程接口
 
 ```bash
+# 一键自动规划并反混淆单文件
+npx lensku-ast deobfuscate examples/local-verify/01-string-array-junk.obf.js
+
 # 静态探测脚本混淆特征及内置 transform 适用性
 npx lensku-ast profile examples/local-verify/01-string-array-junk.obf.js
 
@@ -83,4 +86,4 @@ console.log(pipe.code);
 ## 后续规划与许可边界
 
 - **Wave 2（规划中）**：打磨交互式 REPL 工作台、补齐与 3 种 `DispatcherShape` 一一对应的静态探针、以及 scope-local 解码器解析。
-- **许可说明**：自研引擎代码、变换集合、CLI 与合成测试适用 **Lensku Personal Use License 1.0**（源码可见，个人非商业学习与实验免费；组织使用、商用及独立再分发请联系 `hi@milesqi.com`）。第三方 npm 依赖沿用各自 MIT / ISC / Apache-2.0 许可（见 `THIRD_PARTY_NOTICES.md`）。
+- **许可说明**：自研引擎代码、变换集合、CLI 与合成测试均采用 **Apache License 2.0** 开源（`LICENSE` + `NOTICE`），个人与商业用途均可免费使用、修改与分发（`Lensku` 商标权按第 6 条保留）。第三方 npm 依赖沿用各自 MIT / ISC / Apache-2.0 许可（见 `THIRD_PARTY_NOTICES.md`）。商业支持联系 `hi@milesqi.com`。

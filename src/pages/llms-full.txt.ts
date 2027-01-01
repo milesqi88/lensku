@@ -12,7 +12,7 @@ export const GET: APIRoute = async () => {
     '',
     `Canonical Origin: ${SITE_ORIGIN}`,
     `GitHub Profile: ${GITHUB_URL}`,
-    `Licensing Contact: ${CONTACT_EMAIL}`,
+    `Support Contact: ${CONTACT_EMAIL}`,
     'Supported Locales: en (/), zh-CN (/zh/), ja (/ja/)',
     '',
     '## Summary',
@@ -39,7 +39,7 @@ export const GET: APIRoute = async () => {
     );
   }
 
-  lines.push('', '## Licensing Summary (Source Available)');
+  lines.push('', '## Licensing Summary (Apache License 2.0 — Open Source)');
   lines.push(DICT.en.licenseIntro);
   for (const term of DICT.en.licenseTerms) {
     lines.push(`- **${term.heading}**: ${term.body}`);

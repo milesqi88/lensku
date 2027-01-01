@@ -5,10 +5,10 @@ locale: en
 order: 30
 tool: ast
 draft: false
-updatedAt: "2026-12-30"
+updatedAt: "2027-01-01"
 ---
 
-**Lensku AST Wave 1** is published as a **Source Available** repository at [github.com/milesqi88/lensku-ast](https://github.com/milesqi88/lensku-ast). It provides a **generic JavaScript AST deobfuscation, control-flow simplification, and executable equivalence verification toolkit** built around declarative `pipeline.json` recipes and pluggable `DispatcherShape` strategies.
+**Lensku AST Wave 1** is open-source software licensed under the **Apache License 2.0** at [github.com/milesqi88/lensku-ast](https://github.com/milesqi88/lensku-ast). It provides a **generic JavaScript AST deobfuscation, control-flow simplification, and executable equivalence verification toolkit** built around declarative `pipeline.json` recipes and pluggable `DispatcherShape` strategies.
 
 > **Scope & Security Boundary (Wave 1):** Requires **Node.js `>= 20`** with only 4 minimal Babel runtime dependencies (`@babel/parser`, `@babel/traverse`, `@babel/generator`, `@babel/types`). Certain transforms evaluate extracted decoder snippets via `node:vm` with a timeout (`LENSKU_AST_SANDBOX_TIMEOUT`); per Node.js guidance, `node:vm` is **not** a security sandbox against malicious inputs—always analyze untrusted scripts inside a container or isolated OS sandbox.
 
@@ -54,6 +54,9 @@ npm run verify:local
 ## CLI & Programmatic API
 
 ```bash
+# Auto-plan and deobfuscate a file in one command
+npx lensku-ast deobfuscate examples/local-verify/01-string-array-junk.obf.js
+
 # Inspect obfuscation characteristics and applicable transforms
 npx lensku-ast profile examples/local-verify/01-string-array-junk.obf.js
 
@@ -83,4 +86,4 @@ console.log(pipe.code);
 ## Roadmap & Licensing Boundary
 
 - **Wave 2 (planned)**: Polished interactive REPL workbench, additional reconnaissance probes aligned 1:1 with all `DispatcherShape` strategies, and scope-local decoder resolution.
-- **License**: Original source code, transforms, CLI, and synthetic tests are governed by **Lensku Personal Use License 1.0** (Source Available — free for personal non-commercial study and experimentation; contact `hi@milesqi.com` for organizational, commercial, or standalone redistribution licensing). Third-party npm dependencies remain under their respective MIT / ISC / Apache-2.0 licenses (`THIRD_PARTY_NOTICES.md`).
+- **License**: Original source code, transforms, CLI, and synthetic tests are open source under the **Apache License 2.0** (`LICENSE` + `NOTICE`) — free for personal and commercial use (`Lensku` trademarks reserved under Section 6). Third-party npm dependencies remain under their respective MIT / ISC / Apache-2.0 licenses (`THIRD_PARTY_NOTICES.md`). Commercial support: `hi@milesqi.com`.

@@ -5,10 +5,10 @@ locale: en
 order: 40
 tool: runtime
 draft: false
-updatedAt: "2026-12-30"
+updatedAt: "2027-01-01"
 ---
 
-**Lensku Runtime Wave 1** is published as a **Source Available** repository at [github.com/milesqi88/lensku-runtime](https://github.com/milesqi88/lensku-runtime). Powered by a decoupled **`profile × target`** architecture over Node.js `node:vm` (internal Loki engine core), it emulates browser DOM/BOM APIs for local script parity testing with **zero third-party npm dependencies**.
+**Lensku Runtime Wave 1** is open-source software licensed under the **Apache License 2.0** at [github.com/milesqi88/lensku-runtime](https://github.com/milesqi88/lensku-runtime). Powered by a decoupled **`profile × target`** architecture over Node.js `node:vm` (internal Loki engine core), it emulates browser DOM/BOM APIs for local script parity testing with **zero third-party npm dependencies**.
 
 > **Scope & Security Boundary (Wave 1):** Requires **Node.js `>= 21`** (`"dependencies": {}` — no `npm install` needed). Wave 1 ships as a pure library + local CLI toolchain (no HTTP server). Per Node.js documentation, `node:vm` is **not** a security sandbox for untrusted malicious code; only evaluate trusted/controlled scripts or run inside a disposable container or VM (`SECURITY.md`).
 
@@ -96,4 +96,4 @@ node tools/verify.js my-local-chrome
 ## Roadmap & Licensing Boundary
 
 - **Wave 2 (planned)**: Deeper DOM tree & zero-own-property element parity, optional `127.0.0.1` token-authenticated local HTTP service, and `Lensku Lab` trace-manifest integration.
-- **License**: Original source code and tooling are governed by **Lensku Personal Use License 1.0** (Source Available — free for personal non-commercial study and experimentation; contact `hi@milesqi.com` for organizational, commercial, or standalone redistribution licensing). Zero third-party npm packages are bundled (`THIRD_PARTY_NOTICES.md`).
+- **License**: Original source code and tooling are open source under the **Apache License 2.0** (`LICENSE` + `NOTICE`) — free for personal and commercial use (`Lensku` trademarks reserved under Section 6). Zero third-party npm packages are bundled (`THIRD_PARTY_NOTICES.md`). Commercial support: `hi@milesqi.com`.

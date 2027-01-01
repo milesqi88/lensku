@@ -5,10 +5,10 @@ locale: zh
 order: 20
 tool: lab
 draft: false
-updatedAt: "2026-12-27"
+updatedAt: "2027-01-01"
 ---
 
-**Lensku Lab Wave 1** 现已以 **源码可见（Source Available）** 方式公开在 [github.com/milesqi88/lensku-lab](https://github.com/milesqi88/lensku-lab)。它在 Blink 与 V8 引擎层直接提供 **运行时可观测性、Web API 遥测与确定性重放**——未传入开关时零开销静默，不在 JavaScript 层留下任何原型链 Hook 痕迹。
+**Lensku Lab Wave 1** 已采用 **Apache License 2.0** 协议开源在 [github.com/milesqi88/lensku-lab](https://github.com/milesqi88/lensku-lab)。它在 Blink 与 V8 引擎层直接提供 **运行时可观测性、Web API 遥测与确定性重放**——未传入开关时零开销静默，不在 JavaScript 层留下任何原型链 Hook 痕迹。
 
 > **Wave 1 范围与边界**：基于纯净上游 **Chromium `149.0.7827.200`**（Linux Stable x64 自编译，零依赖指纹补丁），首波不提供预编译安装包。默认构建采用自由编解码器（`proprietary_codecs=false`、`ffmpeg_branding="Chromium"`、`enable_widevine=false`）。上层工具链为 **100% Python 3.11+ 标准库（0 第三方必选依赖）**。Lensku Lab 为独立项目，与 Google LLC 或 Google Chrome 无任何隶属关系。
 
@@ -73,4 +73,4 @@ python3 examples/local-observe/run_demo.py
 
 - **Wave 2（规划中）**：独立 `patches/lgpl/` 目录（按 `LGPL-2.0-or-later` 明确标注 `document.cc`、`xml_http_request.cc`、`event.cc`）、主动调试/本地脚本覆盖补丁、MCP Server 与仅监听 `127.0.0.1` 的本地 WebUI 检视器。
 - **Wave 3（规划中）**：与 `lensku-browser` 及 Lensku Runtime 的可选生态协同，以及预编译发行包合规流水线。
-- **许可说明**：自研脚手架、Python CLI、解码/差分工具与文档适用 **Lensku Personal Use License 1.0**（源码可见，个人非商业学习与实验免费；组织使用、商用及独立发行请联系 `hi@milesqi.com`）。`patches/` 下所有补丁遵循对应上游 BSD-2-Clause / BSD-3-Clause 许可。
+- **许可说明**：自研脚手架、Python CLI、解码/差分工具与文档均采用 **Apache License 2.0** 开源（`LICENSE` + `NOTICE`），个人与商业用途均可免费使用、修改与分发（`Lensku` 商标权按第 6 条保留）。`patches/` 下所有补丁遵循对应上游 BSD-2-Clause / BSD-3-Clause 许可。商业支持联系 `hi@milesqi.com`。

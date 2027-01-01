@@ -5,10 +5,10 @@ locale: ja
 order: 40
 tool: runtime
 draft: false
-updatedAt: "2026-12-30"
+updatedAt: "2027-01-01"
 ---
 
-**Lensku Runtime Wave 1** は [github.com/milesqi88/lensku-runtime](https://github.com/milesqi88/lensku-runtime) にて **Source Available** として公開されています。Node.js `node:vm` 上の **`profile × target`** 2 軸分離アーキテクチャ（内部 Loki エンジン）により、**外部 npm 依存ゼロ**でブラウザ DOM/BOM 環境をローカル再現・検証できます。
+**Lensku Runtime Wave 1** は **Apache License 2.0** のオープンソースソフトウェアとして [github.com/milesqi88/lensku-runtime](https://github.com/milesqi88/lensku-runtime) で公開されています。Node.js `node:vm` 上の **`profile × target`** 2 軸分離アーキテクチャ（内部 Loki エンジン）により、**外部 npm 依存ゼロ**でブラウザ DOM/BOM 環境をローカル再現・検証できます。
 
 > **対象範囲とセキュリティ境界（Wave 1）**：**Node.js `>= 21`** が必要です（`"dependencies": {}` のため `npm install` 不要）。Wave 1 はライブラリ＋ローカルツール形態で HTTP サーバーは含みません。`node:vm` は悪意あるコード向けのセキュリティサンドボックスではないため、信頼できるスクリプトのみを実行するかコンテナ・VM 内で隔離してください（`SECURITY.md`）。
 
@@ -78,4 +78,4 @@ node tools/verify.js my-local-chrome
 ## ロードマップとライセンス境界
 
 - **Wave 2（予定）**：動的 DOM ツリーと要素ゼロ独自プロパティの高度化、`127.0.0.1` + トークン認証のローカル HTTP サービス（任意）、`Lensku Lab` トレース連携。
-- **ライセンス**：独自ソースコードおよびツール群には **Lensku Personal Use License 1.0**（Source Available：個人の非営利学習・実験は無料、組織・商用・独立配布は `hi@milesqi.com` まで事前連絡）が適用されます。サードパーティ npm 依存はありません（`THIRD_PARTY_NOTICES.md`）。
+- **ライセンス**：独自ソースコードおよびツール群は **Apache License 2.0**（`LICENSE` + `NOTICE`）によるオープンソースで、個人・商用を問わず無料で利用できます（`Lensku` の商標権は第 6 条により留保）。サードパーティ npm 依存はありません（`THIRD_PARTY_NOTICES.md`）。商用サポート：`hi@milesqi.com`。

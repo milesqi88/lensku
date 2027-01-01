@@ -1,20 +1,45 @@
 ---
-title: Lensku Browser Wave 1 Quickstart
-description: Build the 12 pure-BSD Chromium 149 patches on Linux x64 and run the zero-network 3-minute local profile verification suite.
+title: Lensku Browser Quickstart (v0.2.1)
+description: Run Lensku Browser v0.2.1 via the prebuilt Linux x64 binary, Docker, local WebUI, authenticated proxy relay, or 13-tool MCP server — or build the 12 pure-BSD Chromium 149 patches from source.
 locale: en
 order: 10
 tool: browser
 draft: false
-updatedAt: "2026-12-29"
+updatedAt: "2027-01-01"
 ---
 
-**Lensku Browser `v0.1.0` (Wave 1)** is now published as a **Source Available** release at [github.com/milesqi88/lensku-browser](https://github.com/milesqi88/lensku-browser) ([Release `v0.1.0`](https://github.com/milesqi88/lensku-browser/releases/tag/v0.1.0)). Rather than mirroring a 47 GB Chromium fork, the repository version-controls only the minimal patch set, build scripts, lease-enforced Python Profile Manager, and self-contained local verification tools against a pinned upstream Chromium release.
+**Lensku Browser `v0.2.1`** is open-source software licensed under the **Apache License 2.0** at [github.com/milesqi88/lensku-browser](https://github.com/milesqi88/lensku-browser) ([Release `v0.2.1`](https://github.com/milesqi88/lensku-browser/releases/tag/v0.2.1)). It combines 12 minimal pure-BSD Chromium `149.0.7827.200` kernel patches with a cross-platform Python Profile Manager, local WebUI, built-in authenticated proxy relay, automation templates, Docker workflow, 13-tool MCP server, and a compliance-clean **197 MB prebuilt Linux x64 archive**.
 
-> **Scope & Platform (Wave 1):** Pinned to **Chromium `149.0.7827.200`** (Linux Stable, x64 self-build). Prebuilt installers are not included in Wave 1. Default builds use free codecs (`proprietary_codecs=false`, `ffmpeg_branding="Chromium"`, `enable_widevine=false`). Lensku Browser is an independent project and is not affiliated with Google LLC or Google Chrome.
+> **Scope & Compliance:** Pinned to **Chromium `149.0.7827.200`**. Default builds and the prebuilt Linux x64 archive use free codecs (`proprietary_codecs=false`, `ffmpeg_branding="Chromium"`, `enable_widevine=false`, dynamic LGPL `libffmpeg.so`). Lensku Browser is an independent open-source project and is not affiliated with Google LLC or Google Chrome.
 
-## Included Kernel Patches (12 Pure BSD-2 / BSD-3)
+## Option A: Zero-Build Quick Start (Prebuilt Linux x64 / WSL2 / Docker)
 
-All 12 patches in Wave 1 modify only BSD-2-Clause or BSD-3-Clause upstream Chromium/Blink files (zero LGPL patches) and remain governed by their respective upstream licenses:
+Download `lensku-browser-linux-x64.tar.gz` and its `.sha256` checksum from [Release `v0.2.1`](https://github.com/milesqi88/lensku-browser/releases/tag/v0.2.1):
+
+```bash
+git clone https://github.com/milesqi88/lensku-browser.git
+cd lensku-browser
+
+# Verify and extract the prebuilt Linux x64 runtime
+sha256sum -c lensku-browser-linux-x64.tar.gz.sha256
+mkdir -p /opt/lensku-browser
+tar -xzf lensku-browser-linux-x64.tar.gz -C /opt/lensku-browser
+
+# Install CLI and run environment diagnostics
+pip install -e .
+lensku-browser doctor
+
+# Launch the loopback-only local WebUI (with proxy tester & Playwright/Puppeteer/CDP copy buttons)
+lensku-browser webui --open
+```
+
+- **Windows**: Double-click `scripts/start-webui.bat` or `scripts/start-lab.bat` (auto-detects Python and falls back to `--http` when OpenSSL is absent), or run the prebuilt Linux archive inside WSL2 / Docker (`docker compose up`).
+- **Authenticated Residential Proxies**: Pass `http(s)://user:pass@host:port` or `socks5(h)://user:pass@host:port` via `--proxy` or WebUI. `src/proxy_relay.py` spawns a pure-stdlib local relay with credentials passed over stdin only (never CLI arguments) and supports one-click `lensku-browser test-proxy`.
+- **AI Agent MCP Server**: Start the zero-SDK 13-tool stdio JSON-RPC server via `lensku-browser mcp` (`list_profiles`, `create_profile`, `test_proxy`, `open_profile`, `verify_identity`, `human_click`, `human_type`, `human_type_ime`, `human_scroll`, etc.).
+
+## Option B: Build from Source (12 Pure BSD-2 / BSD-3 Patches)
+
+All 12 patches modify only BSD-2-Clause or BSD-3-Clause upstream Chromium/Blink files (zero LGPL patches):
 
 | Patch | Surface | Behavior |
 |---|---|---|
@@ -31,41 +56,25 @@ All 12 patches in Wave 1 modify only BSD-2-Clause or BSD-3-Clause upstream Chrom
 | `0012-analyser-frequency-noise.patch` | `AnalyserNode` | Consistent frequency-domain perturbation across float and byte APIs |
 | `0017-canvas-toblob-noise.patch` | Canvas `toBlob` | Ensures `toBlob`, `toDataURL`, and `getImageData` match pixel-for-pixel |
 
-## Quick Start (Linux x64)
-
 ```bash
-git clone https://github.com/milesqi88/lensku-browser.git
-cd lensku-browser
-
-# 1. Fetch pinned Chromium 149.0.7827.200
 bash scripts/pull-chromium.sh
-
-# 2. Apply all 12 pure-BSD patches cleanly (idempotent)
 bash scripts/apply-patches.sh ~/chromium/src
-
-# 3. Build with default free-codec GN args
 bash scripts/build.sh ~/chromium/src
-
-# 4. Install Python tooling & run the 3-minute zero-network local demo (19/19 assertions)
-uv sync
-uv run python3 examples/local-verify/run_demo.py
-
-# Optional: inspect live profiles in the local HTTPS + TLS JA3/JA4 detection lab (88/88 checks)
-uv run python3 tools/lab-server.py --port 8443
 ```
 
-`lensku_browser.py` covers the full local profile lifecycle (`presets`, `create`, `list`, `show`, `update`, `launch`, `ps`, `selfcheck`, `stop`, `delete`), enforces atomic `O_EXCL` single-instance leases, isolates host `LANGUAGE` / locale variables, and automatically injects `--disable-field-trial-config` so field trial overrides do not alter runtime API surfaces.
+## Local Verification Suite
 
-## What the Local Verification Suite Checks
+```bash
+# 3-minute zero-network isolation & determinism demo (19/19 PASS)
+uv run python3 examples/local-verify/run_demo.py
 
-- **`examples/local-verify/run_demo.py` (`19/19 PASS`)** starts a local HTTP server on `127.0.0.1` serving `probe.html` (zero external network traffic), launches two isolated temporary profiles (`demo_win` and `demo_mac`), restarts `demo_win`, and asserts:
-  1. **Isolation**: OS, CPU concurrency, WebGL, Canvas, and Audio hashes differ cleanly between profiles.
-  2. **Determinism**: Restarting `demo_win` reproduces identical hashes across runs.
-  3. **Internal consistency**: HTTP `Sec-CH-UA-Platform` matches JS `userAgentData.platform` and `navigator.platform`; Canvas `toDataURL`, `getImageData`, and `toBlob` match pixel-for-pixel; `navigator.webdriver === false`; headless `outerWidth/outerHeight > 0`.
-- **`tools/detection-lab.html` via `tools/lab-server.py` (`88/88`, `fails=0`, `warns=0`)** verifies HTTP/JS/TLS consistency locally with clean separation between Wave 1 core checks and planned Wave 2 informational items.
+# Local HTTPS + TLS JA3/JA4 & 88-check JS consistency lab (88/88 zero-fail/zero-warn)
+lensku-browser lab
 
-## Roadmap & Licensing Boundary
+# Cross-platform stdlib unit tests (14/14 PASS on Linux & Windows CI)
+python3 -m unittest discover -s tests -v
+```
 
-- **`v0.2.0` (Route A — In Progress)**: Lowering everyday adoption friction on top of the pure-BSD Wave 1 baseline — cross-platform Profile Manager (Linux/macOS/Windows), built-in local WebUI (`lensku-browser webui`), local authenticated HTTP(S)/SOCKS5 proxy relay, `lensku-browser doctor` + Playwright/Puppeteer/CDP templates, and compliance-clean Linux/Docker packaging.
-- **Wave 2 / Wave 3 (Planned)**: Deeper environment patches (including separated LGPL handling for `mouse_event.cc`), human-like CDP input, AI Agent MCP server, and multi-vendor WebGPU profiles.
-- **License**: Original scripts, Python Profile Manager (`lensku_browser.py`, `src/`), and tooling are governed by **Lensku Personal Use License 1.0** (Source Available — free for personal non-commercial study and experimentation; contact `hi@milesqi.com` for organizational, commercial, or standalone redistribution licensing). All files under `patches/` remain under their respective upstream BSD-2-Clause / BSD-3-Clause licenses.
+## License
+
+Original Lensku Browser scripts, Profile Manager, WebUI, proxy relay, MCP server, and documentation are open source under the **Apache License 2.0** (`LICENSE` + `NOTICE`) — free for personal and commercial use (`Lensku` trademarks reserved under Section 6). Upstream Chromium/Blink patches under `patches/` remain under BSD-2-Clause / BSD-3-Clause and dynamic `libffmpeg.so` in prebuilt Linux archives remains under LGPL 2.1 (`THIRD_PARTY_NOTICES.md`). For commercial support or custom builds, contact `hi@milesqi.com`.

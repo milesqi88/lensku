@@ -58,6 +58,10 @@ Set `PUBLIC_MEDIA_BASE_URL` (see `.env.example`) to point relative video paths (
 
 `pnpm build` outputs pure static files to `dist/`. It can be served directly by Nginx (e.g. `/var/www/lensku` with `try_files $uri $uri/ =404;` and `error_page 404 /404.html;`) or Cloudflare Pages with no Node runtime required.
 
+## License
+
+Open-source software under the [Apache License 2.0](LICENSE) ([NOTICE](NOTICE)). The `Lensku` name and pixel owl logo remain trademarks of Miles Qi / Lensku (Apache-2.0 Section 6).
+
 ## Development Note
 
-This project involves AI-assisted development. All builds and checks are verified before release.
+This project involves AI-assisted development. All changes are verified through real builds and automated tests.
