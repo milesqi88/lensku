@@ -29,6 +29,9 @@ Official brand logos, avatars, social banners, pixel owl mascot, and pixel tool 
 - `pixel-owl.webp` — Transparent WebP used on the `lensku.com` hero playground
 - `pixel-owl-512.png` — Nearest-neighbor crisp transparent PNG (`512px` wide)
 
+### `screenshots/` — Product UI Previews
+- `browser-webui.png` — `1280×740` **Lensku Browser Profile Manager WebUI** preview (referenced by `lensku-browser` READMEs)
+
 ### `icons/` — Six Pixel Tool Icons (SVG)
 - `browser.svg` (`Lensku Browser`)
 - `lab.svg` (`Lensku Lab`)
