@@ -16,7 +16,11 @@ Official brand logos, avatars, social banners, pixel owl mascot, and pixel tool 
 - `avatar-pixel-owl-512.png` — Pixel owl mascot on sky blue (`#CBEFFF`) — playful community/mascot avatar option
 
 ### `banners/` — Social Previews & Wide Headers
-- `social-preview-1280x640.png` — `1280×640` **GitHub Repository Social Preview** (Settings → Social preview)
+- `social-preview-1280x640.png` — `1280×640` **GitHub Repository Social Preview** for `milesqi88/lensku` (Settings → Social preview)
+- `social-preview-browser-1280x640.png` — `1280×640` **GitHub Social Preview** for `milesqi88/lensku-browser`
+- `social-preview-lab-1280x640.png` — `1280×640` **GitHub Social Preview** for `milesqi88/lensku-lab`
+- `social-preview-ast-1280x640.png` — `1280×640` **GitHub Social Preview** for `milesqi88/lensku-ast`
+- `social-preview-runtime-1280x640.png` — `1280×640` **GitHub Social Preview** for `milesqi88/lensku-runtime`
 - `og-card-1200x630.png` — `1200×630` **Open Graph / X Summary Card** (synced to `public/og-card.png`)
 - `github-banner-1500x500.png` — `1500×500` **Wide Header Banner** (X/Twitter header, GitHub Org / README top banner)
 - `meadow-hero.webp` — Pixel meadow hero background
