@@ -1,0 +1,381 @@
+---
+import type { Locale } from '../data/site';
+import { AST_SAMPLES } from '../lib/ast-playground-samples';
+
+interface Props {
+  locale: Locale;
+  repoUrl: string;
+}
+
+const { locale, repoUrl } = Astro.props;
+
+const UI = {
+  en: {
+    badge: 'Live Browser Sandbox · Pure Static AST (0 Server Calls)',
+    title: 'Try Lensku AST Online',
+    subtitle:
+      'Paste obfuscated JavaScript (up to 50 KB) to run all 7 static reconnaissance probes and safe pure-AST transforms directly in your browser. Complex dynamic decoders & Relooper CFG flattening stay in the full local CLI.',
+    presetsLabel: 'Load sample:',
+    inputTitle: 'Input JavaScript',
+    outputTitle: 'Recovered Output (Static Passes)',
+    runBtn: 'Deobfuscate',
+    clearBtn: 'Clear',
+    copyBtn: 'Copy Output',
+    copiedBtn: 'Copied ✓',
+    probesTitle: 'Static Reconnaissance Probes (7)',
+    passesTitle: 'Applied Static Passes',
+    noPasses: 'No static rewrites needed',
+    cleanStatus: 'Pure static transforms complete',
+    complexBadge: 'Needs Full Local CLI',
+    onlineBadge: 'Handled Online',
+    complexTitle: 'Complex obfuscation detected — switch to the full local Lensku AST toolkit',
+    complexBody:
+      'For browser security, this online preview runs pure static AST passes only (zero eval). The detected patterns below require bounded node:vm decoder execution, Relooper CFG structuring, and differential verify in the full local CLI:',
+    tooLargeTitle: 'Input exceeds the 50 KB online preview limit',
+    tooLargeBody:
+      'Large production bundles should be analyzed locally with the full Lensku AST CLI (`npx lensku-ast deobfuscate`) for full 18-transform pipelines, numbered snapshots, and node:vm equivalence checks.',
+    ctaAi: 'Copy AI Agent Setup Prompt',
+    ctaAiDone: 'AI Prompt Copied ✓',
+    ctaGithub: 'Download Full Toolkit on GitHub',
+    placeholder: '// Paste JavaScript here or pick a sample above...',
+    parseError: 'Parse Error:',
+  },
+  zh: {
+    badge: '浏览器纯静态沙箱 · 零后端调用 · 零 eval',
+    title: '在线体验 Lensku AST 解析能力',
+    subtitle:
+      '粘贴混淆 JavaScript（50 KB 以内），在浏览器本地实时运行全部 7 大静态探针与安全纯静态 AST 变换；命中动态解码器或复杂控制流平坦化时，自动提示使用完整本地工具包。',
+    presetsLabel: '一键载入样例：',
+    inputTitle: '输入混淆代码（JavaScript）',
+    outputTitle: '纯静态还原结果',
+    runBtn: '立即解析',
+    clearBtn: '清空',
+    copyBtn: '复制结果',
+    copiedBtn: '已复制 ✓',
+    probesTitle: '7 大静态特征探针检测',
+    passesTitle: '本次执行的静态变换',
+    noPasses: '未触发静态改写',
+    cleanStatus: '纯静态变换已完成',
+    complexBadge: '需完整本地包',
+    onlineBadge: '在线已支持',
+    complexTitle: '检测到复杂混淆形态 — 建议使用完整本地 Lensku AST 工具包',
+    complexBody:
+      '出于浏览器安全边界，在线版仅执行纯静态 AST 变换（零 eval）。以下命中的特征需要完整本地 CLI 的有界 node:vm 解码器求值、Relooper 控制流结构化还原与可执行等价校验：',
+    tooLargeTitle: '代码体积超过在线体验上限（50 KB）',
+    tooLargeBody:
+      '大型生产混淆文件请直接使用完整本地 Lensku AST CLI（`npx lensku-ast deobfuscate`），支持全量 18 插件、编号快照差分与 node:vm 差分等价验证。',
+    ctaAi: '一键复制 AI 上手指令',
+    ctaAiDone: '已复制 AI 指令 ✓',
+    ctaGithub: '前往 GitHub 下载完整包',
+    placeholder: '// 在这里粘贴你的混淆 JS，或点击上方样例立即体验...',
+    parseError: '语法解析失败：',
+  },
+  ja: {
+    badge: 'ブラウザ純静的サンドボックス · サーバー通信なし · eval なし',
+    title: 'Lensku AST をブラウザで試す',
+    subtitle:
+      '難読化 JS（50 KB まで）を貼り付けると、7 つの静的プローブと安全な純静的 AST 変換をブラウザ内で即時実行します。動的デコーダや複雑な制御フロー平坦化はローカル完全版 CLI を案内します。',
+    presetsLabel: 'サンプル読込：',
+    inputTitle: '入力 JavaScript',
+    outputTitle: '復元結果（静的パス）',
+    runBtn: '解析を実行',
+    clearBtn: 'クリア',
+    copyBtn: '結果をコピー',
+    copiedBtn: 'コピー済み ✓',
+    probesTitle: '7 静的プローブ検出結果',
+    passesTitle: '適用された静的パス',
+    noPasses: '静的書き換えなし',
+    cleanStatus: '純静的変換が完了しました',
+    complexBadge: 'ローカル完全版推奨',
+    onlineBadge: 'オンライン対応',
+    complexTitle: '高度な難読化を検出 — ローカル完全版 Lensku AST をご利用ください',
+    complexBody:
+      'ブラウザの安全性のため、オンライン版は純静的 AST 変換のみ実行します。以下の検出パターンにはローカル完全版 CLI の node:vm デコーダ評価・Relooper 復元・等価検証が必要です：',
+    tooLargeTitle: '入力がオンライン上限（50 KB）を超えています',
+    tooLargeBody:
+      '大きなファイルはローカルの Lensku AST CLI（`npx lensku-ast deobfuscate`）で全 18 プラグインと検証パイプラインを実行してください。',
+    ctaAi: 'AI セットアップ手順をコピー',
+    ctaAiDone: 'コピー済み ✓',
+    ctaGithub: 'GitHub で完全版を取得',
+    placeholder: '// ここに JavaScript を貼り付けるか、上のサンプルを選択してください...',
+    parseError: '構文解析エラー：',
+  },
+}[locale];
+
+const initialSample = AST_SAMPLES[0];
+---
+
+<section
+  class="ast-playground"
+  id="ast-playground"
+  data-ast-playground
+  data-ui={JSON.stringify(UI)}
+  data-samples={JSON.stringify(AST_SAMPLES.map((s) => ({ id: s.id, code: s.code })))}
+>
+  <div class="ast-pg-header">
+    <div>
+      <span class="ast-pg-badge">{UI.badge}</span>
+      <h2>{UI.title}</h2>
+      <p class="ast-pg-sub">{UI.subtitle}</p>
+    </div>
+  </div>
+
+  <div class="ast-pg-presets" role="toolbar" aria-label={UI.presetsLabel}>
+    <span class="ast-pg-presets-label">{UI.presetsLabel}</span>
+    {
+      AST_SAMPLES.map((sample, idx) => (
+        <button
+          type="button"
+          class:list={['ast-preset-btn', idx === 0 && 'is-active']}
+          data-ast-preset={sample.id}
+        >
+          {sample.label[locale]}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="ast-pg-status" data-ast-probes-bar aria-live="polite">
+    <div class="ast-pg-status-row">
+      <span class="ast-pg-status-label">{UI.probesTitle}</span>
+      <div class="ast-pg-metrics" data-ast-metrics></div>
+    </div>
+    <div class="ast-pg-pills" data-ast-probes></div>
+  </div>
+
+  <div class="ast-pg-handoff" data-ast-handoff hidden>
+    <div class="ast-pg-handoff-body">
+      <strong data-ast-handoff-title>{UI.complexTitle}</strong>
+      <p data-ast-handoff-desc>{UI.complexBody}</p>
+      <div class="ast-pg-handoff-tags" data-ast-handoff-tags></div>
+    </div>
+    <div class="ast-pg-handoff-actions">
+      <button type="button" class="btn primary ast-handoff-ai-btn" data-ast-copy-ai>
+        {UI.ctaAi}
+      </button>
+      <a class="btn" href={repoUrl} target="_blank" rel="noopener">
+        {UI.ctaGithub}
+      </a>
+    </div>
+  </div>
+
+  <div class="ast-pg-grid">
+    <div class="ast-pg-pane">
+      <div class="ast-pg-pane-head">
+        <span>{UI.inputTitle}</span>
+        <div class="ast-pg-pane-actions">
+          <button type="button" class="ast-mini-btn" data-ast-clear>{UI.clearBtn}</button>
+          <button type="button" class="ast-mini-btn is-primary" data-ast-run>{UI.runBtn}</button>
+        </div>
+      </div>
+      <textarea
+        class="ast-pg-textarea"
+        data-ast-input
+        spellcheck="false"
+        placeholder={UI.placeholder}
+      >{initialSample.code}</textarea>
+    </div>
+
+    <div class="ast-pg-pane">
+      <div class="ast-pg-pane-head">
+        <span>{UI.outputTitle}</span>
+        <div class="ast-pg-pane-actions">
+          <button type="button" class="ast-mini-btn" data-ast-copy-out>{UI.copyBtn}</button>
+        </div>
+      </div>
+      <pre class="ast-pg-output" data-ast-output><code></code></pre>
+      <div class="ast-pg-passes" data-ast-passes></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { runAstPlayground } from '../lib/ast-playground-engine';
+
+  const root = document.querySelector<HTMLElement>('[data-ast-playground]');
+  if (root) {
+    const ui = JSON.parse(root.dataset.ui || '{}');
+    const samples: Array<{ id: string; code: string }> = JSON.parse(root.dataset.samples || '[]');
+    const sampleMap = new Map(samples.map((s) => [s.id, s.code]));
+
+    const inputEl = root.querySelector<HTMLTextAreaElement>('[data-ast-input]')!;
+    const outputCodeEl = root.querySelector<HTMLElement>('[data-ast-output] code')!;
+    const probesEl = root.querySelector<HTMLElement>('[data-ast-probes]')!;
+    const metricsEl = root.querySelector<HTMLElement>('[data-ast-metrics]')!;
+    const passesEl = root.querySelector<HTMLElement>('[data-ast-passes]')!;
+    const handoffEl = root.querySelector<HTMLElement>('[data-ast-handoff]')!;
+    const handoffTitleEl = root.querySelector<HTMLElement>('[data-ast-handoff-title]')!;
+    const handoffDescEl = root.querySelector<HTMLElement>('[data-ast-handoff-desc]')!;
+    const handoffTagsEl = root.querySelector<HTMLElement>('[data-ast-handoff-tags]')!;
+    const copyOutBtn = root.querySelector<HTMLButtonElement>('[data-ast-copy-out]')!;
+    const copyAiBtn = root.querySelector<HTMLButtonElement>('[data-ast-copy-ai]')!;
+    const runBtn = root.querySelector<HTMLButtonElement>('[data-ast-run]')!;
+    const clearBtn = root.querySelector<HTMLButtonElement>('[data-ast-clear]')!;
+    const presetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ast-preset]'));
+
+    async function writeClipboard(text: string): Promise<boolean> {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {
+          // fall through
+        }
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    }
+
+    function render() {
+      const code = inputEl.value;
+      const res = runAstPlayground(code);
+
+      if (res.tooLarge) {
+        outputCodeEl.textContent = '';
+        probesEl.innerHTML = '';
+        passesEl.innerHTML = '';
+        metricsEl.textContent = `${(res.bytesBefore / 1024).toFixed(1)} KB (> 50 KB)`;
+        handoffTitleEl.textContent = ui.tooLargeTitle;
+        handoffDescEl.textContent = ui.tooLargeBody;
+        handoffTagsEl.innerHTML = '';
+        handoffEl.hidden = false;
+        return;
+      }
+
+      if (!res.ok) {
+        outputCodeEl.textContent = `${ui.parseError} ${res.error || 'Unknown error'}`;
+        probesEl.innerHTML = '';
+        passesEl.innerHTML = '';
+        metricsEl.textContent = `${res.bytesBefore} B`;
+        handoffEl.hidden = true;
+        return;
+      }
+
+      outputCodeEl.textContent = res.output;
+
+      const pct =
+        res.bytesBefore > 0
+          ? Math.round(((res.bytesBefore - res.bytesAfter) / res.bytesBefore) * 100)
+          : 0;
+      const deltaStr = pct > 0 ? ` (-${pct}%)` : pct < 0 ? ` (+${Math.abs(pct)}%)` : '';
+      metricsEl.textContent = `${res.bytesBefore} B → ${res.bytesAfter} B${deltaStr} · ${res.durationMs} ms`;
+
+      // Render 7 probe badges
+      probesEl.innerHTML = '';
+      for (const p of res.probesBefore) {
+        const pill = document.createElement('span');
+        pill.className = 'ast-probe-pill' + (p.found ? (p.requiresLocal ? ' is-complex' : ' is-online') : ' is-idle');
+        const tag = p.found ? ` (${p.count})` : '';
+        const mode = p.found ? ` · ${p.requiresLocal ? ui.complexBadge : ui.onlineBadge}` : '';
+        pill.textContent = `${p.name}${tag}${mode}`;
+        if (p.detail) pill.title = p.detail;
+        probesEl.appendChild(pill);
+      }
+
+      // Render applied static passes
+      passesEl.innerHTML = '';
+      const label = document.createElement('span');
+      label.className = 'ast-passes-label';
+      label.textContent = `${ui.passesTitle}:`;
+      passesEl.appendChild(label);
+      if (res.appliedPasses.length === 0) {
+        const empty = document.createElement('span');
+        empty.className = 'ast-pass-chip is-empty';
+        empty.textContent = ui.noPasses;
+        passesEl.appendChild(empty);
+      } else {
+        for (const ap of res.appliedPasses) {
+          const chip = document.createElement('span');
+          chip.className = 'ast-pass-chip';
+          chip.textContent = `${ap.name} ×${ap.count}`;
+          passesEl.appendChild(chip);
+        }
+      }
+
+      // Render complex-obfuscation upgrade handoff banner
+      if (res.needsFullToolkit) {
+        handoffTitleEl.textContent = ui.complexTitle;
+        handoffDescEl.textContent = ui.complexBody;
+        handoffTagsEl.innerHTML = '';
+        for (const cp of res.complexProbes) {
+          const tag = document.createElement('span');
+          tag.className = 'ast-handoff-tag';
+          tag.textContent = cp.detail ? `${cp.name}: ${cp.detail}` : `${cp.name} (${cp.count})`;
+          handoffTagsEl.appendChild(tag);
+        }
+        handoffEl.hidden = false;
+      } else {
+        handoffEl.hidden = true;
+      }
+    }
+
+    for (const btn of presetBtns) {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.astPreset || '';
+        const sampleCode = sampleMap.get(id);
+        if (!sampleCode) return;
+        presetBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        inputEl.value = sampleCode;
+        render();
+      });
+    }
+
+    let debounceTimer: number | null = null;
+    inputEl.addEventListener('input', () => {
+      presetBtns.forEach((b) => b.classList.remove('is-active'));
+      if (debounceTimer) window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(render, 220);
+    });
+
+    runBtn.addEventListener('click', render);
+    clearBtn.addEventListener('click', () => {
+      presetBtns.forEach((b) => b.classList.remove('is-active'));
+      inputEl.value = '';
+      render();
+    });
+
+    let copyTimer: number | null = null;
+    copyOutBtn.addEventListener('click', async () => {
+      const txt = outputCodeEl.textContent || '';
+      if (!txt) return;
+      const ok = await writeClipboard(txt);
+      if (ok) {
+        copyOutBtn.textContent = ui.copiedBtn;
+        copyOutBtn.classList.add('is-copied');
+        if (copyTimer) window.clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(() => {
+          copyOutBtn.textContent = ui.copyBtn;
+          copyOutBtn.classList.remove('is-copied');
+        }, 2000);
+      }
+    });
+
+    let aiTimer: number | null = null;
+    copyAiBtn.addEventListener('click', async () => {
+      const promptSrc = document.querySelector<HTMLElement>('[data-copy-source]');
+      const txt = promptSrc?.textContent?.trim() || '';
+      if (!txt) return;
+      const ok = await writeClipboard(txt);
+      if (ok) {
+        copyAiBtn.textContent = ui.ctaAiDone;
+        copyAiBtn.classList.add('is-copied');
+        if (aiTimer) window.clearTimeout(aiTimer);
+        aiTimer = window.setTimeout(() => {
+          copyAiBtn.textContent = ui.ctaAi;
+          copyAiBtn.classList.remove('is-copied');
+        }, 2200);
+      }
+    });
+
+    // Run immediately on initial sample
+    render();
+  }
+</script>

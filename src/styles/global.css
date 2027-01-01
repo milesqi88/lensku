@@ -2791,3 +2791,469 @@ article > pre.astro-code {
     align-items: flex-start;
   }
 }
+
+/* ==========================================================================
+   Full-Width Tool Product Showcase & Live AST Playground
+   ========================================================================== */
+.tool-showcase {
+  width: min(92%, 1140px);
+  padding: 36px 0 88px;
+}
+
+.tool-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #5b6d8d;
+  margin-bottom: 22px;
+}
+
+.tool-crumb a {
+  color: #4b5d7e;
+  text-decoration: none;
+}
+
+.tool-crumb a:hover {
+  color: var(--blue);
+}
+
+.tool-hero {
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--edge);
+  margin-bottom: 32px;
+}
+
+.tool-hero-main h1 {
+  font-size: clamp(2.1rem, 3.8vw, 3.1rem);
+  letter-spacing: -0.04em;
+  line-height: 1.14;
+  margin: 0 0 14px;
+  color: var(--ink);
+}
+
+.tool-hero-desc {
+  font-size: 1.12rem;
+  line-height: 1.65;
+  color: #273552;
+  max-width: 820px;
+  margin: 0 0 12px;
+}
+
+.tool-hero-detail {
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: var(--text);
+  max-width: 880px;
+  margin: 0 0 22px;
+}
+
+.tool-showcase .tool-links {
+  margin: 0;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tool-manual-section {
+  margin-top: 34px;
+  padding-top: 26px;
+  border-top: 1px solid var(--edge);
+}
+
+.tool-manual-section h2 {
+  font-size: 1.32rem;
+  margin: 0 0 14px;
+  color: var(--ink);
+}
+
+.tool-manual-section ol {
+  margin: 0 0 20px;
+  padding-left: 22px;
+  color: #334155;
+  line-height: 1.72;
+}
+
+.tool-manual-section li {
+  margin-bottom: 8px;
+  font-size: 0.97rem;
+}
+
+/* Live Interactive AST Playground */
+.ast-playground {
+  margin: 0 0 36px;
+  padding: 24px 26px;
+  border-radius: 18px;
+  border: 1.5px solid #d7e2f5;
+  background: linear-gradient(180deg, #f8fbff 0%, #ffffff 32%);
+  box-shadow: 0 12px 32px rgba(16, 25, 54, 0.06);
+}
+
+.ast-pg-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #eaf0ff;
+  color: var(--blue);
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.ast-pg-header h2 {
+  margin: 0 0 8px !important;
+  font-size: 1.45rem;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.ast-pg-sub {
+  margin: 0 0 18px;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--text);
+  max-width: 860px;
+}
+
+.ast-pg-presets {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.ast-pg-presets-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #516282;
+  margin-right: 4px;
+}
+
+.ast-preset-btn {
+  appearance: none;
+  border: 1px solid #d6e0f0;
+  background: #ffffff;
+  color: #314161;
+  font-size: 0.83rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.ast-preset-btn:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.ast-preset-btn.is-active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+
+/* Probes & Telemetry Bar */
+.ast-pg-status {
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: #f4f7fd;
+  border: 1px solid #e1e8f5;
+  margin-bottom: 14px;
+}
+
+.ast-pg-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ast-pg-status-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5c6e8f;
+}
+
+.ast-pg-metrics {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ast-pg-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ast-probe-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.ast-probe-pill.is-idle {
+  background: #ffffff;
+  border: 1px solid #e2e8f3;
+  color: #8b9bb5;
+}
+
+.ast-probe-pill.is-online {
+  background: #e6f9f3;
+  border: 1px solid #99e5cf;
+  color: #066a50;
+}
+
+.ast-probe-pill.is-complex {
+  background: #fff4e5;
+  border: 1px solid #f7c782;
+  color: #9a4a00;
+}
+
+/* Complex Obfuscation Handoff Banner */
+.ast-pg-handoff {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  border-radius: 13px;
+  border: 1.5px solid #f5b963;
+  background: linear-gradient(135deg, #fff9ee 0%, #fffdf8 100%);
+}
+
+.ast-pg-handoff[hidden] {
+  display: none;
+}
+
+.ast-pg-handoff-body {
+  min-width: 0;
+}
+
+.ast-pg-handoff-body strong {
+  display: block;
+  font-size: 0.96rem;
+  color: #7c3500;
+  margin-bottom: 4px;
+}
+
+.ast-pg-handoff-body p {
+  margin: 0 0 8px;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #6b4218;
+}
+
+.ast-pg-handoff-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ast-handoff-tag {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #fde7c3;
+  color: #7c3500;
+}
+
+.ast-pg-handoff-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ast-pg-handoff-actions .btn {
+  justify-content: center;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  min-height: 36px;
+  padding: 0 14px;
+}
+
+.ast-handoff-ai-btn.is-copied {
+  background: #0d9488 !important;
+  border-color: #0d9488 !important;
+}
+
+/* Split Code Editor & Output Panes */
+.ast-pg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ast-pg-pane {
+  display: flex;
+  flex-direction: column;
+  border-radius: 13px;
+  overflow: hidden;
+  border: 1px solid #1e293b;
+  background: #0f172a;
+  min-width: 0;
+}
+
+.ast-pg-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  background: #162033;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ast-pg-pane-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ast-mini-btn {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.ast-mini-btn:hover {
+  background: #273752;
+  border-color: rgba(148, 163, 184, 0.55);
+}
+
+.ast-mini-btn.is-primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+
+.ast-mini-btn.is-primary:hover {
+  background: #2a3de0;
+}
+
+.ast-mini-btn.is-copied {
+  background: #0d9488;
+  border-color: #0d9488;
+  color: #ffffff;
+}
+
+.ast-pg-textarea,
+.ast-pg-output {
+  width: 100%;
+  height: 360px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 0;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.83rem;
+  line-height: 1.62;
+  resize: vertical;
+  overflow: auto;
+  tab-size: 2;
+}
+
+.ast-pg-textarea:focus {
+  outline: none;
+}
+
+.ast-pg-output {
+  color: #a7f3d0;
+  white-space: pre;
+}
+
+.ast-pg-output code {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: transparent;
+}
+
+.ast-pg-passes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  background: #131d30;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.ast-passes-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.ast-pass-chip {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(56, 76, 245, 0.25);
+  color: #bfdbfe;
+  border: 1px solid rgba(96, 165, 250, 0.28);
+}
+
+.ast-pass-chip.is-empty {
+  background: rgba(148, 163, 184, 0.14);
+  color: #94a3b8;
+  border-color: transparent;
+}
+
+@media (max-width: 960px) {
+  .ast-pg-grid {
+    grid-template-columns: 1fr;
+  }
+  .ast-pg-handoff {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ast-pg-handoff-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .tool-showcase {
+    width: 91%;
+    padding: 24px 0 64px;
+  }
+  .ast-playground {
+    padding: 16px;
+  }
+  .ast-pg-textarea,
+  .ast-pg-output {
+    height: 270px;
+  }
+}

@@ -1,7 +1,8 @@
 ---
-import SubpageLayout from '../layouts/SubpageLayout.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
 import PixelIcon from './PixelIcon.astro';
 import Icon from './Icon.astro';
+import AstPlayground from './AstPlayground.astro';
 import { DICT } from '../data/i18n';
 import { localePath, type Locale } from '../data/site';
 import { getToolById, type ToolId } from '../data/tools';
@@ -17,107 +18,131 @@ const { locale, toolId } = Astro.props;
 const dict = DICT[locale];
 const tool = getToolById(toolId);
 const copy = tool.copy[locale];
+const base = localePath(locale);
 const toolDocs = (await getLocaleDocs(locale)).filter((entry) => entry.data.tool === tool.id);
-const showDocsHub = toolDocs.length > 1 || Boolean(tool.aiRefPath);
+const showDocsHub = toolDocs.length > 0 || Boolean(tool.aiRefPath);
 ---
 
-<SubpageLayout
+<BaseLayout
   locale={locale}
   pageSlug={tool.id}
   heading={tool.name}
   description={copy.desc}
+  ogType="article"
   jsonLd={toolJsonLd(locale, tool)}
 >
-  <div class={`caption ${tool.id}`}>
-    <PixelIcon id={tool.id} />
-    {copy.sub}
-  </div>
-  <h1>{tool.name}</h1>
-  <p>{copy.desc}</p>
-  <p>{copy.detail}</p>
+  <main class="wrap tool-showcase">
+    <nav class="tool-crumb" aria-label="Breadcrumb">
+      <a href={`${base}#tools`}>← {dict.navTools}</a>
+      <span class="doc-crumb-sep" aria-hidden="true">/</span>
+      <span>{tool.name}</span>
+    </nav>
 
-  {
-    (tool.repoUrl || tool.releaseUrl || tool.quickstartSlug) && (
-      <div class="actions tool-links">
-        {tool.repoUrl && (
-          <a class="btn primary" href={tool.repoUrl} target="_blank" rel="noopener">
-            <Icon name="github" size={18} />
-            {dict.viewOnGithub}
-          </a>
-        )}
-        {tool.releaseUrl && (
-          <a class="btn" href={tool.releaseUrl} target="_blank" rel="noopener">
-            <Icon name="check" size={16} />
-            {dict.latestRelease}
-          </a>
-        )}
-        {tool.quickstartSlug && (
-          <a class="btn" href={localePath(locale, tool.quickstartSlug)}>
-            <Icon name="book" size={18} />
-            {dict.quickstartGuide}
-          </a>
-        )}
+    <section class="tool-hero">
+      <div class="tool-hero-main">
+        <div class={`caption ${tool.id}`}>
+          <PixelIcon id={tool.id} />
+          <span>{copy.sub}</span>
+        </div>
+        <h1>{tool.name}</h1>
+        <p class="tool-hero-desc">{copy.desc}</p>
+        <p class="tool-hero-detail">{copy.detail}</p>
+
+        {
+          (tool.repoUrl || tool.releaseUrl || tool.quickstartSlug || tool.aiRefPath) && (
+            <div class="actions tool-links">
+              {tool.repoUrl && (
+                <a class="btn primary" href={tool.repoUrl} target="_blank" rel="noopener">
+                  <Icon name="github" size={18} />
+                  {dict.viewOnGithub}
+                </a>
+              )}
+              {tool.quickstartSlug && (
+                <a class="btn" href={localePath(locale, tool.quickstartSlug)}>
+                  <Icon name="book" size={18} />
+                  {dict.quickstartGuide}
+                </a>
+              )}
+              {tool.releaseUrl && (
+                <a class="btn" href={tool.releaseUrl} target="_blank" rel="noopener">
+                  <Icon name="check" size={16} />
+                  {dict.latestRelease}
+                </a>
+              )}
+              {tool.aiRefPath && (
+                <a class="btn" href={tool.aiRefPath}>
+                  <Icon name="code" size={17} />
+                  {dict.aiSingleFileShort} · .txt
+                </a>
+              )}
+            </div>
+          )
+        }
       </div>
-    )
-  }
+    </section>
 
-  {
-    copy.aiPrompt && (
-      <section class="ai-prompt-card" aria-label={dict.aiQuickstartTitle}>
-        <div class="ai-prompt-head">
-          <div>
-            <h2 class="ai-prompt-title">{dict.aiQuickstartTitle}</h2>
-            <p class="ai-prompt-sub">{dict.aiQuickstartSub}</p>
+    {tool.id === 'ast' && tool.repoUrl && <AstPlayground locale={locale} repoUrl={tool.repoUrl} />}
+
+    {
+      copy.aiPrompt && (
+        <section class="ai-prompt-card" aria-label={dict.aiQuickstartTitle}>
+          <div class="ai-prompt-head">
+            <div>
+              <h2 class="ai-prompt-title">{dict.aiQuickstartTitle}</h2>
+              <p class="ai-prompt-sub">{dict.aiQuickstartSub}</p>
+            </div>
+            <button
+              type="button"
+              class="btn primary ai-copy-btn"
+              data-copy-prompt
+              data-copy-label={dict.copyPrompt}
+              data-copied-label={dict.copiedPrompt}
+            >
+              {dict.copyPrompt}
+            </button>
           </div>
-          <button
-            type="button"
-            class="btn primary ai-copy-btn"
-            data-copy-prompt
-            data-copy-label={dict.copyPrompt}
-            data-copied-label={dict.copiedPrompt}
-          >
-            {dict.copyPrompt}
-          </button>
-        </div>
-        <pre class="ai-prompt-pre"><code data-copy-source>{copy.aiPrompt}</code></pre>
-      </section>
-    )
-  }
+          <pre class="ai-prompt-pre"><code data-copy-source>{copy.aiPrompt}</code></pre>
+        </section>
+      )
+    }
 
-  {
-    showDocsHub && (
-      <section class="docs-hub" aria-label={dict.toolDocsHeading}>
-        <h2>{dict.toolDocsHeading}</h2>
-        <div class="docs-hub-grid">
-          {toolDocs.map((entry) => (
-            <a class="docs-hub-card" href={localePath(locale, `docs/${docSlugFromId(entry.id)}`)}>
-              <div class="docs-hub-card-top">
-                <span class="docs-hub-card-title">{entry.data.title}</span>
-              </div>
-              <p class="docs-hub-card-desc">{entry.data.description}</p>
-            </a>
-          ))}
-          {tool.aiRefPath && (
-            <a class="docs-hub-card docs-hub-ai" href={tool.aiRefPath}>
-              <div class="docs-hub-card-top">
-                <span class="docs-hub-card-title">{dict.aiRefTitle}</span>
-                <span class="docs-hub-badge">{dict.aiRefBadge}</span>
-              </div>
-              <p class="docs-hub-card-desc">{dict.aiRefDesc}</p>
-              <code class="docs-hub-url">{tool.aiRefPath}</code>
-            </a>
-          )}
-        </div>
-      </section>
-    )
-  }
+    {
+      showDocsHub && (
+        <section class="docs-hub" aria-label={dict.toolDocsHeading}>
+          <h2>{dict.toolDocsHeading}</h2>
+          <div class="docs-hub-grid">
+            {toolDocs.map((entry) => (
+              <a class="docs-hub-card" href={localePath(locale, `docs/${docSlugFromId(entry.id)}`)}>
+                <div class="docs-hub-card-top">
+                  <span class="docs-hub-card-title">{entry.data.title}</span>
+                </div>
+                <p class="docs-hub-card-desc">{entry.data.description}</p>
+              </a>
+            ))}
+            {tool.aiRefPath && (
+              <a class="docs-hub-card docs-hub-ai" href={tool.aiRefPath}>
+                <div class="docs-hub-card-top">
+                  <span class="docs-hub-card-title">{dict.aiRefTitle}</span>
+                  <span class="docs-hub-badge">{dict.aiRefBadge}</span>
+                </div>
+                <p class="docs-hub-card-desc">{dict.aiRefDesc}</p>
+                <code class="docs-hub-url">{tool.aiRefPath}</code>
+              </a>
+            )}
+          </div>
+        </section>
+      )
+    }
 
-  <h2>{copy.head}</h2>
-  <ol>
-    {copy.steps.map((step) => <li>{step}</li>)}
-  </ol>
+    <section class="tool-manual-section">
+      <h2>{copy.head}</h2>
+      <ol>
+        {copy.steps.map((step) => <li>{step}</li>)}
+      </ol>
 
-  <div class:list={['notice', tool.published && 'notice-live']}>
-    {tool.published ? copy.state : `${copy.state} · ${dict.workflowNotice}`}
-  </div>
-</SubpageLayout>
+      <div class:list={['notice', tool.published && 'notice-live']}>
+        {tool.published ? copy.state : `${copy.state} · ${dict.workflowNotice}`}
+      </div>
+    </section>
+  </main>
+</BaseLayout>
