@@ -108,7 +108,7 @@ export const DICT: Record<Locale, LocaleDictionary> = {
     docNext: 'Next',
     codeCopy: 'Copy',
     codeCopied: 'Copied ✓',
-    aiSingleFileShort: 'AI .txt Reference',
+    aiSingleFileShort: 'AI Reference',
     owlLabel: 'Lensku pixel owl — click to interact',
     licenseIntro:
       'Lensku public repositories are open source under the Apache License 2.0. You are free to use, modify, and distribute the code for personal and commercial projects.',

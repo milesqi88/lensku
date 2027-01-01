@@ -75,9 +75,9 @@ li {
 }
 
 /* Header & Navigation */
-header {
+body > header {
   position: sticky;
-  z-index: 9;
+  z-index: 40;
   top: 0;
   background: #fffffff5;
   backdrop-filter: blur(12px);
@@ -160,6 +160,7 @@ header {
 
 .dropdown {
   position: absolute;
+  z-index: 50;
   left: -15px;
   top: calc(100% + 7px);
   min-width: 218px;
