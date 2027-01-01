@@ -1,8 +1,14 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
+import browserRef from '../../data/ai-refs/browser.md?raw';
+import labRef from '../../data/ai-refs/lab.md?raw';
 import astRef from '../../data/ai-refs/ast.md?raw';
+import runtimeRef from '../../data/ai-refs/runtime.md?raw';
 
 const AI_REFS: Record<string, string> = {
+  browser: browserRef,
+  lab: labRef,
   ast: astRef,
+  runtime: runtimeRef,
 };
 
 export const getStaticPaths: GetStaticPaths = () => {

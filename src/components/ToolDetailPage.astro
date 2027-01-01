@@ -3,6 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PixelIcon from './PixelIcon.astro';
 import Icon from './Icon.astro';
 import AstPlayground from './AstPlayground.astro';
+import BrowserShowcase from './BrowserShowcase.astro';
+import LabPlayground from './LabPlayground.astro';
+import RuntimeShowcase from './RuntimeShowcase.astro';
 import { DICT } from '../data/i18n';
 import { localePath, type Locale } from '../data/site';
 import { getToolById, type ToolId } from '../data/tools';
@@ -81,7 +84,10 @@ const showDocsHub = toolDocs.length > 0 || Boolean(tool.aiRefPath);
       </div>
     </section>
 
+    {tool.id === 'browser' && tool.repoUrl && <BrowserShowcase locale={locale} repoUrl={tool.repoUrl} />}
+    {tool.id === 'lab' && tool.repoUrl && <LabPlayground locale={locale} repoUrl={tool.repoUrl} />}
     {tool.id === 'ast' && tool.repoUrl && <AstPlayground locale={locale} repoUrl={tool.repoUrl} />}
+    {tool.id === 'runtime' && tool.repoUrl && <RuntimeShowcase locale={locale} repoUrl={tool.repoUrl} />}
 
     {
       copy.aiPrompt && (

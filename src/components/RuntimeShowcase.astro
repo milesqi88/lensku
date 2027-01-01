@@ -1,0 +1,389 @@
+---
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+  repoUrl: string;
+}
+
+const { locale, repoUrl } = Astro.props;
+
+const UI = {
+  en: {
+    badge: 'Live Web IDL Parity Lab · Bare Node.js vs Lensku Runtime vs Your Browser',
+    title: 'Explore Browser Parity & Build a Zero-Dep CLI Command',
+    subtitle:
+      'See why plain Node.js or naive shims fail real browser scripts — verified live against your current browser right now — and compose a ready-to-run zero-dependency lensku-runtime CLI command.',
+    colCheck: 'Browser Parity Invariant',
+    colNode: 'Bare Node.js',
+    colRuntime: 'Lensku Runtime (node:vm)',
+    colBrowser: 'Your Browser (Live)',
+    rows: [
+      {
+        id: 'navOwn',
+        name: 'Navigator zero own properties',
+        expr: 'Object.getOwnPropertyNames(navigator).length',
+        nodeVal: 'N/A or > 0 (plain object)',
+        rtVal: '0 (prototype getters + Illegal invocation)',
+      },
+      {
+        id: 'navLang',
+        name: 'Same-realm frozen navigator.languages',
+        expr: 'Object.isFrozen(navigator.languages)',
+        nodeVal: 'undefined / mutable array',
+        rtVal: 'true (same-realm Array)',
+      },
+      {
+        id: 'cssNamed',
+        name: 'Blink CSSStyleDeclaration kebab-case Proxy',
+        expr: '"align-content" in getComputedStyle(document.body)',
+        nodeVal: 'ReferenceError (no CSSOM)',
+        rtVal: 'true (own keys clean)',
+      },
+      {
+        id: 'iframe',
+        name: 'HTMLIFrameElement.contentWindow lifecycle',
+        expr: 'detach→null, attach→Window, remove→null',
+        nodeVal: 'ReferenceError',
+        rtVal: 'null → [object Window] → null',
+      },
+      {
+        id: 'docAll',
+        name: 'document.all [[IsHTMLDDA]] semantics',
+        expr: 'typeof document.all',
+        nodeVal: 'undefined (no document)',
+        rtVal: '"undefined" (with --allow-natives-syntax)',
+      },
+      {
+        id: 'errShape',
+        name: 'Native Error & partialCookie on throw',
+        expr: 'Error.prototype.toString.call(new TypeError("x"))',
+        nodeVal: 'Loses partial DOM state',
+        rtVal: '"TypeError: x" + error.runtimeContext',
+      },
+    ],
+    builderTitle: 'Interactive Zero-Dependency CLI Builder (Node.js >= 21, 0 npm install)',
+    optJson: 'Structured --json output (AI Agents)',
+    optProxy: 'Enable --proxy (missing-API trace · auto-omits --json)',
+    optNatives: 'Use --allow-natives-syntax (document.all)',
+    optStdin: 'Read from stdin (-) with --expr',
+    copyBtn: 'Copy Command',
+    copiedBtn: 'Copied ✓',
+    handoffTitle: 'Offline JS execution & CDP profile capture run locally in Node.js >= 21',
+    handoffDesc:
+      'Clone Lensku Runtime with zero npm install to run real scripts inside profile × target contexts, trace missing Web APIs via Proxy, and capture/verify local Chrome profiles over CDP.',
+    ctaGithub: 'Get Lensku Runtime on GitHub',
+  },
+  zh: {
+    badge: '实时 Web IDL 一致性实验室 · 裸 Node vs Lensku Runtime vs 本机浏览器',
+    title: '对比浏览器仿真关键细节 & 一键生成零依赖 CLI 命令',
+    subtitle:
+      '右列实时在你的浏览器里跑一遍 6 项核心 Web IDL 断言，直观看到为什么普通 Node 或手写补桩会被识破，以及 Lensku Runtime 如何通过 profile × target 精准对齐；下方可勾选参数生成即跑命令。',
+    colCheck: '核心浏览器语义断言',
+    colNode: '裸 Node.js',
+    colRuntime: 'Lensku Runtime（node:vm）',
+    colBrowser: '你的浏览器（实时结果）',
+    rows: [
+      {
+        id: 'navOwn',
+        name: 'Navigator 零自有属性',
+        expr: 'Object.getOwnPropertyNames(navigator).length',
+        nodeVal: '缺失或 > 0（普通对象挂属性）',
+        rtVal: '0（原型链 getter + Illegal invocation）',
+      },
+      {
+        id: 'navLang',
+        name: '本 Realm 冻结的 navigator.languages',
+        expr: 'Object.isFrozen(navigator.languages)',
+        nodeVal: 'undefined / 可变数组',
+        rtVal: 'true（同 realm Array）',
+      },
+      {
+        id: 'cssNamed',
+        name: 'Blink 短横线 CSSStyleDeclaration Proxy',
+        expr: '"align-content" in getComputedStyle(document.body)',
+        nodeVal: 'ReferenceError（无 CSSOM）',
+        rtVal: 'true（自有键不污染）',
+      },
+      {
+        id: 'iframe',
+        name: 'HTMLIFrameElement.contentWindow 生命周期',
+        expr: '未挂载 null → 挂载 Window → 移除 null',
+        nodeVal: 'ReferenceError',
+        rtVal: 'null → [object Window] → null',
+      },
+      {
+        id: 'docAll',
+        name: 'document.all [[IsHTMLDDA]] 语义',
+        expr: 'typeof document.all',
+        nodeVal: 'undefined（无 document）',
+        rtVal: '"undefined"（支持 --allow-natives-syntax）',
+      },
+      {
+        id: 'errShape',
+        name: '原生 Error 形态 + 抛错保留 partialCookie',
+        expr: 'Error.prototype.toString.call(new TypeError("x"))',
+        nodeVal: '抛错即丢失中间状态',
+        rtVal: '"TypeError: x" + error.runtimeContext',
+      },
+    ],
+    builderTitle: '零依赖 CLI 命令构造器（Node.js >= 21，无需 npm install）',
+    optJson: '开启 --json（AI Agent 结构化输出）',
+    optProxy: '开启 --proxy（Proxy 缺口追踪 · 自动避开 --json）',
+    optNatives: '开启 --allow-natives-syntax（验证 document.all）',
+    optStdin: '使用标准输入（-）与 --expr 管道求值',
+    copyBtn: '复制命令',
+    copiedBtn: '已复制 ✓',
+    handoffTitle: '离线 JS 复现与 CDP 真机画像采集在本地 Node.js >= 21 零依赖运行',
+    handoffDesc:
+      '克隆即可直接执行，无需 npm install：支持 profile × target 双轴隔离、Proxy 缺失 API 自动记录、抛错保留 document.cookie，以及零依赖 CDP 真机画像采集与漂移对拍。',
+    ctaGithub: '前往 GitHub 获取 Lensku Runtime',
+  },
+  ja: {
+    badge: 'Web IDL 整合性ラボ · 素の Node.js vs Lensku Runtime vs 実ブラウザ',
+    title: 'ブラウザ整合性の比較 & 依存ゼロ CLI ビルダー',
+    subtitle:
+      '右列で現在のブラウザの実測値を即時検証し、Lensku Runtime（node:vm）が再現する 6 つの Web IDL 挙動を確認できます。下のオプションから即実行 CLI コマンドを生成できます。',
+    colCheck: 'ブラウザ整合性チェック',
+    colNode: '素の Node.js',
+    colRuntime: 'Lensku Runtime（node:vm）',
+    colBrowser: '現在のブラウザ（実測）',
+    rows: [
+      {
+        id: 'navOwn',
+        name: 'Navigator 独自プロパティゼロ',
+        expr: 'Object.getOwnPropertyNames(navigator).length',
+        nodeVal: '未定義または > 0',
+        rtVal: '0（プロトタイプ getter + Illegal invocation）',
+      },
+      {
+        id: 'navLang',
+        name: '同一 Realm 凍結 navigator.languages',
+        expr: 'Object.isFrozen(navigator.languages)',
+        nodeVal: 'undefined / 可変配列',
+        rtVal: 'true（同一 Realm Array）',
+      },
+      {
+        id: 'cssNamed',
+        name: 'Blink ケバブケース CSSStyleDeclaration Proxy',
+        expr: '"align-content" in getComputedStyle(document.body)',
+        nodeVal: 'ReferenceError',
+        rtVal: 'true（独自キー汚染なし）',
+      },
+      {
+        id: 'iframe',
+        name: 'HTMLIFrameElement.contentWindow ライフサイクル',
+        expr: '未接続 null → 接続 Window → 削除 null',
+        nodeVal: 'ReferenceError',
+        rtVal: 'null → [object Window] → null',
+      },
+      {
+        id: 'docAll',
+        name: 'document.all [[IsHTMLDDA]] 挙動',
+        expr: 'typeof document.all',
+        nodeVal: 'undefined',
+        rtVal: '"undefined"（--allow-natives-syntax）',
+      },
+      {
+        id: 'errShape',
+        name: 'ネイティブ Error ＆ 例外時 partialCookie 保持',
+        expr: 'Error.prototype.toString.call(new TypeError("x"))',
+        nodeVal: '例外時に状態消失',
+        rtVal: '"TypeError: x" + error.runtimeContext',
+      },
+    ],
+    builderTitle: '依存ゼロ CLI コマンドビルダー（Node.js >= 21 · npm install 不要）',
+    optJson: '--json 構造化出力（AI エージェント向け）',
+    optProxy: '--proxy を有効化（未定義 API 追跡・--json 自動除外）',
+    optNatives: '--allow-natives-syntax（document.all 有効化）',
+    optStdin: '標準入力（-）＋ --expr パイプ実行',
+    copyBtn: 'コマンドをコピー',
+    copiedBtn: 'コピー済み ✓',
+    handoffTitle: 'オフライン実行と CDP プロファイル取得はローカル Node.js >= 21 で動作',
+    handoffDesc:
+      'npm install 不要でクローン直後に実行可能。profile × target 分離と CDP ドリフト検証をローカル環境で利用できます。',
+    ctaGithub: 'GitHub で Lensku Runtime を取得',
+  },
+}[locale];
+---
+
+<section class="showcase-box" id="runtime-showcase" data-runtime-showcase data-ui={JSON.stringify(UI)}>
+  <div class="ast-pg-header">
+    <span class="ast-pg-badge">{UI.badge}</span>
+    <h2>{UI.title}</h2>
+    <p class="ast-pg-sub">{UI.subtitle}</p>
+  </div>
+
+  <div class="showcase-table-wrap">
+    <table class="showcase-table">
+      <thead>
+        <tr>
+          <th>{UI.colCheck}</th>
+          <th>{UI.colNode}</th>
+          <th>{UI.colRuntime}</th>
+          <th>{UI.colBrowser}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          UI.rows.map((r) => (
+            <tr>
+              <td>
+                <strong>{r.name}</strong>
+                <small class="showcase-hint"><code>{r.expr}</code></small>
+              </td>
+              <td><span class="showcase-muted">{r.nodeVal}</span></td>
+              <td><code class="is-spoof">{r.rtVal}</code></td>
+              <td><code class="is-live-ok" data-rt-live={r.id}>…</code></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="br-cli-card">
+    <div class="ast-pg-pane-head">
+      <span>{UI.builderTitle}</span>
+      <button type="button" class="ast-mini-btn is-primary" data-rt-copy>{UI.copyBtn}</button>
+    </div>
+    <div class="rt-opts">
+      <label><input type="checkbox" data-rt-opt="json" checked /> {UI.optJson}</label>
+      <label><input type="checkbox" data-rt-opt="proxy" /> {UI.optProxy}</label>
+      <label><input type="checkbox" data-rt-opt="natives" /> {UI.optNatives}</label>
+      <label><input type="checkbox" data-rt-opt="stdin" /> {UI.optStdin}</label>
+    </div>
+    <pre class="br-cli-pre"><code data-rt-cli></code></pre>
+  </div>
+
+  <div class="ast-pg-handoff br-handoff">
+    <div class="ast-pg-handoff-body">
+      <strong>{UI.handoffTitle}</strong>
+      <p>{UI.handoffDesc}</p>
+    </div>
+    <div class="ast-pg-handoff-actions">
+      <a class="btn primary" href={repoUrl} target="_blank" rel="noopener">{UI.ctaGithub}</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-runtime-showcase]');
+  if (root) {
+    const ui = JSON.parse(root.dataset.ui || '{}');
+    const setLive = (id: string, val: string) => {
+      const el = root.querySelector<HTMLElement>(`[data-rt-live="${id}"]`);
+      if (el) el.textContent = val;
+    };
+
+    // Run live checks against the visitor's real browser!
+    try {
+      setLive('navOwn', `${Object.getOwnPropertyNames(navigator).length} ✓`);
+    } catch {
+      setLive('navOwn', 'n/a');
+    }
+    try {
+      setLive('navLang', `${Object.isFrozen(navigator.languages)} (${navigator.languages.length} items)`);
+    } catch {
+      setLive('navLang', 'n/a');
+    }
+    try {
+      const cs = getComputedStyle(document.body);
+      const hasKebab = 'align-content' in cs;
+      const inOwn = Object.getOwnPropertyNames(cs).includes('align-content');
+      setLive('cssNamed', `in=${hasKebab}, own=${inOwn}`);
+    } catch {
+      setLive('cssNamed', 'n/a');
+    }
+    try {
+      const fr = document.createElement('iframe');
+      const b0 = fr.contentWindow === null ? 'null' : 'Window';
+      fr.style.display = 'none';
+      document.body.appendChild(fr);
+      const b1 = fr.contentWindow ? Object.prototype.toString.call(fr.contentWindow) : 'null';
+      fr.remove();
+      const b2 = fr.contentWindow === null ? 'null' : 'Window';
+      setLive('iframe', `${b0} → ${b1} → ${b2}`);
+    } catch {
+      setLive('iframe', 'n/a');
+    }
+    try {
+      // @ts-ignore document.all is legacy IsHTMLDDA
+      const da = document.all;
+      setLive('docAll', `"${typeof da}" (len=${da ? da.length : 0})`);
+    } catch {
+      setLive('docAll', 'n/a');
+    }
+    try {
+      setLive('errShape', `"${Error.prototype.toString.call(new TypeError('x'))}"`);
+    } catch {
+      setLive('errShape', 'n/a');
+    }
+
+    // CLI Builder
+    const cliEl = root.querySelector<HTMLElement>('[data-rt-cli]')!;
+    const copyBtn = root.querySelector<HTMLButtonElement>('[data-rt-copy]')!;
+    const checks = Array.from(root.querySelectorAll<HTMLInputElement>('[data-rt-opt]'));
+
+    function renderCli(changedOpt?: string) {
+      const proxyCb = checks.find((c) => c.dataset.rtOpt === 'proxy');
+      const jsonCb = checks.find((c) => c.dataset.rtOpt === 'json');
+      if (changedOpt === 'proxy' && proxyCb?.checked && jsonCb) {
+        jsonCb.checked = false;
+      } else if (changedOpt === 'json' && jsonCb?.checked && proxyCb) {
+        proxyCb.checked = false;
+      }
+
+      const opts = new Set(checks.filter((c) => c.checked).map((c) => c.dataset.rtOpt));
+      const nodeBin = opts.has('natives') ? 'node --allow-natives-syntax' : 'node';
+      const targetArg = opts.has('stdin') ? '-' : 'sample.js';
+      const extractFlag = opts.has('stdin') ? '--expr "window.__out__"' : '--pick __out__';
+      const flags = [
+        '--profile _example',
+        '--target _example',
+        opts.has('proxy') ? '--proxy' : '',
+        extractFlag,
+        opts.has('json') ? '--json' : '',
+      ].filter(Boolean).join(' ');
+
+      const runLine = opts.has('stdin')
+        ? `cat sample.js | ${nodeBin} bin/lensku-runtime.js run ${targetArg} ${flags}`
+        : `${nodeBin} bin/lensku-runtime.js run ${targetArg} ${flags}`;
+
+      cliEl.textContent =
+        `git clone https://github.com/milesqi88/lensku-runtime.git && cd lensku-runtime\n\n` +
+        `# Run a script offline with zero npm install:\n` +
+        `${runLine}\n\n` +
+        `# Or verify all 8 browser-parity groups locally (< 2s):\n` +
+        `npm test && npm run verify:local`;
+    }
+
+    checks.forEach((c) => c.addEventListener('change', () => renderCli(c.dataset.rtOpt)));
+    renderCli();
+
+    let copyTimer: number | null = null;
+    copyBtn.addEventListener('click', async () => {
+      const txt = cliEl.textContent || '';
+      if (!txt) return;
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      copyBtn.textContent = ui.copiedBtn;
+      copyBtn.classList.add('is-copied');
+      if (copyTimer) window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(() => {
+        copyBtn.textContent = ui.copyBtn;
+        copyBtn.classList.remove('is-copied');
+      }, 2000);
+    });
+  }
+</script>

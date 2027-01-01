@@ -1,0 +1,462 @@
+---
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+  repoUrl: string;
+}
+
+const { locale, repoUrl } = Astro.props;
+
+const PRESETS = [
+  {
+    id: 'win-nvidia-rtx3060',
+    label: 'Windows · RTX 3060',
+    os: 'Windows',
+    platform: 'Win32',
+    arch: 'x86 / 64-bit',
+    cores: 12,
+    ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36',
+    vendor: 'Google Inc. (NVIDIA)',
+    renderer: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)',
+    tz: 'America/New_York',
+    lang: 'en-US,en',
+  },
+  {
+    id: 'win-nvidia-rtx4070',
+    label: 'Windows · RTX 4070',
+    os: 'Windows',
+    platform: 'Win32',
+    arch: 'x86 / 64-bit',
+    cores: 16,
+    ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36',
+    vendor: 'Google Inc. (NVIDIA)',
+    renderer: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Direct3D11 vs_5_0 ps_5_0, D3D11)',
+    tz: 'America/Los_Angeles',
+    lang: 'en-US,en',
+  },
+  {
+    id: 'win-intel-uhd630',
+    label: 'Windows · Intel UHD 630',
+    os: 'Windows',
+    platform: 'Win32',
+    arch: 'x86 / 64-bit',
+    cores: 8,
+    ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36',
+    vendor: 'Google Inc. (Intel)',
+    renderer: 'ANGLE (Intel, Intel(R) UHD Graphics 630 Direct3D11 vs_5_0 ps_5_0, D3D11)',
+    tz: 'Europe/London',
+    lang: 'en-GB,en',
+  },
+  {
+    id: 'win-amd-rx6600',
+    label: 'Windows · AMD RX 6600',
+    os: 'Windows',
+    platform: 'Win32',
+    arch: 'x86 / 64-bit',
+    cores: 12,
+    ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36',
+    vendor: 'Google Inc. (AMD)',
+    renderer: 'ANGLE (AMD, AMD Radeon RX 6600 Direct3D11 vs_5_0 ps_5_0, D3D11)',
+    tz: 'Europe/Berlin',
+    lang: 'de-DE,de,en-US',
+  },
+  {
+    id: 'mac-apple-m1',
+    label: 'macOS · Apple M1',
+    os: 'macOS',
+    platform: 'MacIntel',
+    arch: 'arm / 64-bit',
+    cores: 8,
+    ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36',
+    vendor: 'Google Inc. (Apple)',
+    renderer: 'ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)',
+    tz: 'America/New_York',
+    lang: 'en-US,en',
+  },
+  {
+    id: 'mac-apple-m2pro',
+    label: 'macOS · Apple M2 Pro',
+    os: 'macOS',
+    platform: 'MacIntel',
+    arch: 'arm / 64-bit',
+    cores: 10,
+    ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36',
+    vendor: 'Google Inc. (Apple)',
+    renderer: 'ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)',
+    tz: 'Asia/Tokyo',
+    lang: 'ja-JP,ja,en-US',
+  },
+];
+
+const UI = {
+  en: {
+    badge: 'Live Fingerprint Inspector · Real Browser Telemetry vs Chromium 149 Patch Preset',
+    title: 'Inspect Your Browser vs Lensku Browser',
+    subtitle:
+      'Your real browser values (left) are read locally in-browser right now. Pick any of the 6 built-in Lensku Browser device presets to preview the exact kernel-level spoofed profile and CLI command.',
+    presetLabel: 'Device Preset:',
+    rerollBtn: 'Re-roll Seed',
+    colSurface: 'Fingerprint Surface',
+    colCurrent: 'Your Current Browser (Live)',
+    colSpoofed: 'Lensku Browser Profile (Chromium 149)',
+    colPatch: 'Kernel Patch',
+    rows: {
+      platform: 'OS / navigator.platform',
+      cores: 'navigator.hardwareConcurrency',
+      webglVendor: 'WebGL UNMASKED_VENDOR',
+      webglRenderer: 'WebGL UNMASKED_RENDERER',
+      canvas: 'Canvas 2D / toBlob / getImageData',
+      webrtc: 'WebRTC ICE Policy',
+      tz: 'Timezone / Accept-Language',
+    },
+    canvasNote: 'Deterministic ±1 sparse noise (3-path identical)',
+    webrtcLive: 'Browser default (may expose local/public UDP)',
+    webrtcSpoof: 'disable_non_proxied_udp (fail-closed)',
+    cliTitle: 'Generated CLI Command for This Profile',
+    copyBtn: 'Copy Command',
+    copiedBtn: 'Copied ✓',
+    handoffTitle: 'Kernel-level isolation runs in the real Chromium 149 binary',
+    handoffDesc:
+      'Unlike JS monkey-patching, Lensku Browser enforces HTTP Sec-CH-UA*, Worker globals, Canvas/WebGL/Audio noise, and JA4 TLS consistency inside Chromium 149 C++. Install the 197 MB Linux x64 prebuilt binary in one command or run via Docker/WebUI.',
+    webuiTitle: 'Built-In Local Profile Manager WebUI (127.0.0.1:8760)',
+    webuiDesc:
+      'Zero third-party dependencies — manage profiles, test authenticated HTTP/SOCKS5 proxies, run CDP identity self-checks, and copy Playwright / Puppeteer / CDP snippets in one click.',
+    ctaGithub: 'Download on GitHub (v0.2.1)',
+  },
+  zh: {
+    badge: '实时本机指纹体检 · 你的浏览器 vs Lensku Chromium 149 内核预设',
+    title: '对比你当前浏览器与 Lensku Browser 内核级隔离效果',
+    subtitle:
+      '左侧直接读取你当前浏览器的真实指纹（纯本地运行，不上传服务器）；点击任意内置设备预设即可对比 Lensku Browser 通过 12 个纯 BSD 内核补丁伪装后的完整画像，并生成一键启动命令。',
+    presetLabel: '选择设备预设：',
+    rerollBtn: '随机新 Seed',
+    colSurface: '指纹检测面',
+    colCurrent: '你当前的真实浏览器',
+    colSpoofed: 'Lensku Browser 隔离画像（Chromium 149）',
+    colPatch: '对应内核补丁',
+    rows: {
+      platform: '系统 / navigator.platform',
+      cores: 'CPU 逻辑核数 (hardwareConcurrency)',
+      webglVendor: 'WebGL 显卡厂商 (UNMASKED_VENDOR)',
+      webglRenderer: 'WebGL 渲染器 (UNMASKED_RENDERER)',
+      canvas: 'Canvas 2D / toBlob / getImageData',
+      webrtc: 'WebRTC 防泄露策略',
+      tz: '时区 / Accept-Language',
+    },
+    canvasNote: '按 Seed 确定性 ±1 稀疏扰动（三路径逐像素一致）',
+    webrtcLive: '浏览器默认（未代理 UDP 可能暴露真实 IP）',
+    webrtcSpoof: 'disable_non_proxied_udp（内核强制 fail-closed）',
+    cliTitle: '当前预设一键创建与启动命令',
+    copyBtn: '复制命令',
+    copiedBtn: '已复制 ✓',
+    handoffTitle: '真正的 HTTP UA-CH、Worker 一致性与引擎级噪点需运行本地 Chromium 149 内核',
+    handoffDesc:
+      '不同于易被识破的 JS 原型链注入，Lensku Browser 在 Chromium/Blink C++ 源码层保证 HTTP 头、JS、Worker、Canvas、WebGL、Audio 与 JA4 TLS 单源一致。执行 python3 lensku_browser.py install 即可一键拉取校验 197 MB Linux x64 预编译内核。',
+    webuiTitle: '内置本地多开管理 WebUI（127.0.0.1:8760）',
+    webuiDesc:
+      '纯 Python 标准库零依赖运行 —— 可视化新建/编辑环境、一键测通带账密 HTTP/SOCKS5 代理、在线跑 CDP 一致性自检，并一键复制 Playwright / Puppeteer / CDP 接入代码。',
+    ctaGithub: '前往 GitHub 获取 v0.2.1',
+  },
+  ja: {
+    badge: 'リアルタイム指紋診断 · 現在のブラウザ vs Chromium 149 プリセット',
+    title: '現在のブラウザと Lensku Browser 隔離プロファイルを比較',
+    subtitle:
+      '左列は現在のブラウザの実値をローカル読み取りしています。6 つの内蔵デバイスプリセットを切り替えて、Chromium 149 カーネルパッチによる偽装結果と CLI コマンドを確認できます。',
+    presetLabel: 'プリセット：',
+    rerollBtn: 'Seed 再生成',
+    colSurface: 'フィンガープリント面',
+    colCurrent: '現在のブラウザ（実測）',
+    colSpoofed: 'Lensku Browser プロファイル',
+    colPatch: 'パッチ',
+    rows: {
+      platform: 'OS / navigator.platform',
+      cores: 'navigator.hardwareConcurrency',
+      webglVendor: 'WebGL UNMASKED_VENDOR',
+      webglRenderer: 'WebGL UNMASKED_RENDERER',
+      canvas: 'Canvas 2D / toBlob / getImageData',
+      webrtc: 'WebRTC ICE ポリシー',
+      tz: 'タイムゾーン / Accept-Language',
+    },
+    canvasNote: 'Seed ベース決定論的 ±1 ノイズ（3経路完全一致）',
+    webrtcLive: 'ブラウザ標準（非プロキシ UDP 漏洩の可能性）',
+    webrtcSpoof: 'disable_non_proxied_udp（fail-closed 強制）',
+    cliTitle: 'このプロファイルの CLI 起動コマンド',
+    copyBtn: 'コマンドをコピー',
+    copiedBtn: 'コピー済み ✓',
+    handoffTitle: 'HTTP UA-CH や Worker 整合性はローカル Chromium 149 バイナリで実行',
+    handoffDesc:
+      'JS フックではなく Chromium/Blink C++ 層で単一ソース整合を保証します。python3 lensku_browser.py install または Docker で今すぐ起動できます。',
+    webuiTitle: '内蔵ローカル WebUI（127.0.0.1:8760）',
+    webuiDesc:
+      '外部依存ゼロでプロファイル管理、認証付きプロキシ疎通テスト、CDP 整合性チェック、Playwright / Puppeteer コード取得を行えます。',
+    ctaGithub: 'GitHub で v0.2.1 を取得',
+  },
+}[locale];
+---
+
+<section
+  class="showcase-box"
+  id="browser-showcase"
+  data-browser-showcase
+  data-presets={JSON.stringify(PRESETS)}
+  data-ui={JSON.stringify(UI)}
+>
+  <div class="ast-pg-header">
+    <span class="ast-pg-badge">{UI.badge}</span>
+    <h2>{UI.title}</h2>
+    <p class="ast-pg-sub">{UI.subtitle}</p>
+  </div>
+
+  <div class="ast-pg-presets" role="toolbar" aria-label={UI.presetLabel}>
+    <span class="ast-pg-presets-label">{UI.presetLabel}</span>
+    {
+      PRESETS.map((p, i) => (
+        <button type="button" class:list={['ast-preset-btn', i === 0 && 'is-active']} data-br-preset={p.id}>
+          {p.label}
+        </button>
+      ))
+    }
+    <button type="button" class="ast-preset-btn br-seed-btn" data-br-reroll>
+      🎲 {UI.rerollBtn}
+    </button>
+  </div>
+
+  <div class="showcase-table-wrap">
+    <table class="showcase-table">
+      <thead>
+        <tr>
+          <th>{UI.colSurface}</th>
+          <th>{UI.colCurrent}</th>
+          <th>{UI.colSpoofed}</th>
+          <th>{UI.colPatch}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>{UI.rows.platform}</strong></td>
+          <td><code data-br-cur="platform">…</code></td>
+          <td><code class="is-spoof" data-br-sp="platform">…</code></td>
+          <td><span class="patch-tag">0006 UA-CH</span></td>
+        </tr>
+        <tr>
+          <td><strong>{UI.rows.cores}</strong></td>
+          <td><code data-br-cur="cores">…</code></td>
+          <td><code class="is-spoof" data-br-sp="cores">…</code></td>
+          <td><span class="patch-tag">0001 CPU</span></td>
+        </tr>
+        <tr>
+          <td><strong>{UI.rows.webglVendor}</strong></td>
+          <td><code data-br-cur="webglVendor">…</code></td>
+          <td><code class="is-spoof" data-br-sp="webglVendor">…</code></td>
+          <td><span class="patch-tag">0004 WebGL</span></td>
+        </tr>
+        <tr>
+          <td><strong>{UI.rows.webglRenderer}</strong></td>
+          <td><code data-br-cur="webglRenderer">…</code></td>
+          <td><code class="is-spoof" data-br-sp="webglRenderer">…</code></td>
+          <td><span class="patch-tag">0004 / 0011</span></td>
+        </tr>
+        <tr>
+          <td><strong>{UI.rows.canvas}</strong></td>
+          <td><code data-br-cur="canvas">…</code></td>
+          <td>
+            <code class="is-spoof" data-br-sp="canvas">…</code>
+            <small class="showcase-hint">{UI.canvasNote}</small>
+          </td>
+          <td><span class="patch-tag">0003 / 0010 / 0017</span></td>
+        </tr>
+        <tr>
+          <td><strong>{UI.rows.webrtc}</strong></td>
+          <td><span class="showcase-muted">{UI.webrtcLive}</span></td>
+          <td><code class="is-spoof">{UI.webrtcSpoof}</code></td>
+          <td><span class="patch-tag">0007 WebRTC</span></td>
+        </tr>
+        <tr>
+          <td><strong>{UI.rows.tz}</strong></td>
+          <td><code data-br-cur="tz">…</code></td>
+          <td><code class="is-spoof" data-br-sp="tz">…</code></td>
+          <td><span class="patch-tag">Profile Store</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="br-cli-card">
+    <div class="ast-pg-pane-head">
+      <span>{UI.cliTitle}</span>
+      <button type="button" class="ast-mini-btn is-primary" data-br-copy>{UI.copyBtn}</button>
+    </div>
+    <pre class="br-cli-pre"><code data-br-cli></code></pre>
+  </div>
+
+  <div class="ast-pg-handoff br-handoff">
+    <div class="ast-pg-handoff-body">
+      <strong>{UI.handoffTitle}</strong>
+      <p>{UI.handoffDesc}</p>
+    </div>
+    <div class="ast-pg-handoff-actions">
+      <a class="btn primary" href={repoUrl} target="_blank" rel="noopener">{UI.ctaGithub}</a>
+    </div>
+  </div>
+
+  <div class="br-webui-showcase">
+    <div class="br-webui-copy">
+      <h3>{UI.webuiTitle}</h3>
+      <p>{UI.webuiDesc}</p>
+    </div>
+    <img src="/browser-webui.png" alt="Lensku Browser Local WebUI" class="br-webui-img" loading="lazy" />
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-browser-showcase]');
+  if (root) {
+    const presets: Array<{
+      id: string;
+      os: string;
+      platform: string;
+      arch: string;
+      cores: number;
+      vendor: string;
+      renderer: string;
+      tz: string;
+      lang: string;
+    }> = JSON.parse(root.dataset.presets || '[]');
+    const ui = JSON.parse(root.dataset.ui || '{}');
+
+    const setCur = (k: string, v: string) => {
+      const el = root.querySelector<HTMLElement>(`[data-br-cur="${k}"]`);
+      if (el) el.textContent = v;
+    };
+    const setSp = (k: string, v: string) => {
+      const el = root.querySelector<HTMLElement>(`[data-br-sp="${k}"]`);
+      if (el) el.textContent = v;
+    };
+
+    function randomHex(n: number): string {
+      const buf = new Uint8Array(n / 2);
+      crypto.getRandomValues(buf);
+      return Array.from(buf, (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function shortHash(str: string): string {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16).padStart(8, '0');
+    }
+
+    // 1. Live detect visitor's current browser fingerprint locally
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    const langs = (navigator.languages && navigator.languages.length ? navigator.languages.join(',') : navigator.language) || 'en-US';
+    setCur('platform', `${navigator.platform || 'Unknown'} (webdriver=${Boolean(navigator.webdriver)})`);
+    setCur('cores', String(navigator.hardwareConcurrency || 'n/a'));
+    setCur('tz', `${tz} · ${langs}`);
+
+    let glVendor = 'Unavailable (WebGL disabled)';
+    let glRenderer = 'Unavailable';
+    try {
+      const c = document.createElement('canvas');
+      const gl = (c.getContext('webgl') || c.getContext('experimental-webgl')) as WebGLRenderingContext | null;
+      if (gl) {
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        glVendor = dbg ? String(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL)) : String(gl.getParameter(gl.VENDOR));
+        glRenderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
+      }
+    } catch {
+      // ignore
+    }
+    setCur('webglVendor', glVendor);
+    setCur('webglRenderer', glRenderer);
+
+    let canvasHash = 'n/a';
+    try {
+      const c = document.createElement('canvas');
+      c.width = 220;
+      c.height = 44;
+      const ctx = c.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#f0f4ff';
+        ctx.fillRect(0, 0, 220, 44);
+        ctx.font = '15px sans-serif';
+        ctx.fillStyle = '#384cf5';
+        ctx.fillText('Lensku FP Probe 149', 10, 27);
+        canvasHash = `sha:${shortHash(c.toDataURL())}`;
+      }
+    } catch {
+      // ignore
+    }
+    setCur('canvas', canvasHash);
+
+    // 2. Preset & Seed switcher
+    let activePreset = presets[0];
+    let seed = randomHex(16);
+    const cliEl = root.querySelector<HTMLElement>('[data-br-cli]')!;
+    const presetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-br-preset]'));
+    const rerollBtn = root.querySelector<HTMLButtonElement>('[data-br-reroll]')!;
+    const copyBtn = root.querySelector<HTMLButtonElement>('[data-br-copy]')!;
+
+    function renderPreset() {
+      setSp('platform', `${activePreset.os} / ${activePreset.platform} (${activePreset.arch})`);
+      setSp('cores', `${activePreset.cores} cores (main + Workers consistent)`);
+      setSp('webglVendor', activePreset.vendor);
+      setSp('webglRenderer', activePreset.renderer);
+      setSp('canvas', `seed=${seed} → hash:${shortHash(canvasHash + ':' + seed)}`);
+      setSp('tz', `${activePreset.tz} · ${activePreset.lang}`);
+
+      const profileName = activePreset.id.replace(/^win-|^mac-/, 'demo-');
+      cliEl.textContent =
+        `# 1. Install prebuilt Chromium 149 binary (Linux x64 / WSL2)\n` +
+        `python3 lensku_browser.py install\n\n` +
+        `# 2. Create isolated profile (${activePreset.id}) & launch with CDP\n` +
+        `python3 lensku_browser.py create ${profileName} --preset ${activePreset.id} --timezone ${activePreset.tz} --lang ${activePreset.lang}\n` +
+        `python3 lensku_browser.py launch ${profileName} --debug-port 9222\n` +
+        `python3 lensku_browser.py selfcheck --name ${profileName} --debug-port 9222`;
+    }
+
+    for (const btn of presetBtns) {
+      btn.addEventListener('click', () => {
+        const found = presets.find((p) => p.id === btn.dataset.brPreset);
+        if (!found) return;
+        activePreset = found;
+        presetBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        renderPreset();
+      });
+    }
+
+    rerollBtn.addEventListener('click', () => {
+      seed = randomHex(16);
+      renderPreset();
+    });
+
+    let copyTimer: number | null = null;
+    copyBtn.addEventListener('click', async () => {
+      const txt = cliEl.textContent || '';
+      if (!txt) return;
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      copyBtn.textContent = ui.copiedBtn;
+      copyBtn.classList.add('is-copied');
+      if (copyTimer) window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(() => {
+        copyBtn.textContent = ui.copyBtn;
+        copyBtn.classList.remove('is-copied');
+      }, 2000);
+    });
+
+    renderPreset();
+  }
+</script>

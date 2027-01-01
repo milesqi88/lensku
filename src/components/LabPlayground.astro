@@ -1,0 +1,343 @@
+---
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+  repoUrl: string;
+}
+
+const { locale, repoUrl } = Astro.props;
+
+const SAMPLES = [
+  {
+    id: 'protobuf',
+    encoding: 'hex',
+    label: {
+      en: '1. Raw Protobuf (Hex)',
+      zh: '1. 原始 Protobuf（Hex）',
+      ja: '1. 生 Protobuf（Hex）',
+    },
+    data: '082a12066c656e736b75',
+  },
+  {
+    id: 'grpc',
+    encoding: 'base64',
+    label: {
+      en: '2. gRPC 5-Byte Frame (Base64)',
+      zh: '2. gRPC 5 字节帧（Base64）',
+      ja: '2. gRPC 5バイトフレーム',
+    },
+    data: 'AAAAAAoIKhIGbGVuc2t1',
+  },
+  {
+    id: 'jwt',
+    encoding: 'auto',
+    label: {
+      en: '3. JWT Token',
+      zh: '3. JWT 令牌',
+      ja: '3. JWT トークン',
+    },
+    data: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJsZW5za3UtbGFiIiwid2F2ZSI6MSwic2NvcGUiOlsibmV0IiwiY3J5cHRvIl19.c2lnbmF0dXJl',
+  },
+  {
+    id: 'b64json',
+    encoding: 'auto',
+    label: {
+      en: '4. Base64 JSON Payload',
+      zh: '4. Base64 编码 JSON',
+      ja: '4. Base64 JSON ペイロード',
+    },
+    data: 'eyJwcm9iZSI6Im5ldCIsImV2ZW50IjoiZmV0Y2giLCJ4X3NpZ192IjoyLCJ0b2tlbiI6ImRlbW9fcnVuX2IifQ==',
+  },
+];
+
+const UI = {
+  en: {
+    badge: 'Live Browser Decoder · Port of payload_decoder.py (0 Server Calls)',
+    title: 'Try Lensku Lab Payload Decoder & Diff Preview',
+    subtitle:
+      'Decode opaque hex, Base64, Protobuf, gRPC 5-byte frames, JWT, URL forms, and gzip/zlib payloads directly in your browser — or switch tabs to inspect a two-session JSONL trace diff.',
+    tabDecode: 'Schema-Less Payload Decoder',
+    tabDiff: 'JSONL Trace Diff Preview',
+    presetsLabel: 'Load sample:',
+    encodingLabel: 'Encoding:',
+    inputTitle: 'Opaque Payload Input',
+    outputTitle: 'Decoded Structured JSON',
+    decodeBtn: 'Decode',
+    copyBtn: 'Copy JSON',
+    copiedBtn: 'Copied ✓',
+    detectedLabel: 'Detected formats:',
+    noneDetected: 'Raw bytes (no structured wrapper matched)',
+    diffHeadline: 'Two-Session Deterministic Diff (run-a.jsonl vs run-b.jsonl)',
+    diffSummary: 'Endpoints: left-only 0, right-only 0, header/body diffs 1 · Entropy sequence identical: True (1 vs 1 events)',
+    handoffTitle: 'Need engine-level live Chromium 149 tracing or frozen-clock replay?',
+    handoffDesc:
+      'This online workbench previews the zero-compile Python decoder & JSONL diff workflow. Install Lensku Lab locally for all 8 pure-BSD Blink/V8 patches (--lensku-trace-env/net/script/crypto/readback) and deterministic replay.',
+    ctaGithub: 'Get Lensku Lab on GitHub',
+  },
+  zh: {
+    badge: '浏览器原生无 Schema 解码台 · 零后端调用 · 零依赖',
+    title: '在线体验 Lensku Lab 载荷解码与日志差分',
+    subtitle:
+      '直接粘贴抓到的神秘 Hex、Base64、Protobuf、gRPC 5 字节帧、JWT、URL 表单或 gzip/zlib 数据，在浏览器里自动递归拆包；也可切换标签查看双次 JSONL 追踪日志差分效果。',
+    tabDecode: '无 Schema 载荷解码台',
+    tabDiff: 'JSONL 双会话差分预览',
+    presetsLabel: '一键载入样例：',
+    encodingLabel: '输入编码：',
+    inputTitle: '待解码载荷（Hex / Base64 / JWT / 原文）',
+    outputTitle: '自动识别与结构化输出（JSON）',
+    decodeBtn: '立即解码',
+    copyBtn: '复制 JSON',
+    copiedBtn: '已复制 ✓',
+    detectedLabel: '自动识别格式：',
+    noneDetected: '原始字节（未匹配结构化封装）',
+    diffHeadline: '双次确定性重放差分报告（run-a.jsonl vs run-b.jsonl）',
+    diffSummary: '端点差异：左独有 0，右独有 0，请求头/体变化 1 · 熵源序列完全一致：True（1 vs 1）',
+    handoffTitle: '需要 Blink / V8 引擎级无痕插桩或冻结时钟确定性重放？',
+    handoffDesc:
+      '在线版展示免编译解码与差分核心体验；完整的 8 个纯 BSD 内核补丁（16 个 --lensku-* 开关，覆盖 WebIDL/Fetch/Wasm 落盘/SubtleCrypto/像素读回/时钟冻结）请下载本地完整版 Lensku Lab。',
+    ctaGithub: '前往 GitHub 获取 Lensku Lab',
+  },
+  ja: {
+    badge: 'ブラウザ内蔵スキーマレスデコーダ · サーバー通信なし',
+    title: 'Lensku Lab ペイロード解析 & JSONL 差分プレビュー',
+    subtitle:
+      'Hex / Base64 / Protobuf / gRPC 5バイトフレーム / JWT / gzip ペイロードをブラウザ内で即時デコード。タブ切替で 2 セッションの JSONL 差分も確認できます。',
+    tabDecode: 'ペイロードデコーダ',
+    tabDiff: 'JSONL 差分プレビュー',
+    presetsLabel: 'サンプル：',
+    encodingLabel: 'エンコード：',
+    inputTitle: '入力ペイロード',
+    outputTitle: 'デコード結果（JSON）',
+    decodeBtn: 'デコード',
+    copyBtn: 'JSON をコピー',
+    copiedBtn: 'コピー済み ✓',
+    detectedLabel: '検出フォーマット：',
+    noneDetected: '生バイト（構造化形式なし）',
+    diffHeadline: '2 セッション決定論的差分（run-a.jsonl vs run-b.jsonl）',
+    diffSummary: 'エンドポイント差分：ヘッダ/ボディ変更 1 · エントロピー列一致：True',
+    handoffTitle: 'Chromium 149 エンジン層トレース・時計固定リプレイはローカル版で',
+    handoffDesc:
+      '8 個の純粋 BSD パッチ（16 スイッチ）による実機トレースとスクリプト/Wasm ダンプは GitHub の Lensku Lab 完全版をご利用ください。',
+    ctaGithub: 'GitHub で Lensku Lab を取得',
+  },
+}[locale];
+---
+
+<section
+  class="showcase-box"
+  id="lab-playground"
+  data-lab-playground
+  data-samples={JSON.stringify(SAMPLES.map((s) => ({ id: s.id, encoding: s.encoding, data: s.data })))}
+  data-ui={JSON.stringify(UI)}
+>
+  <div class="ast-pg-header">
+    <span class="ast-pg-badge">{UI.badge}</span>
+    <h2>{UI.title}</h2>
+    <p class="ast-pg-sub">{UI.subtitle}</p>
+  </div>
+
+  <div class="lab-tabs" role="tablist">
+    <button type="button" class="lab-tab-btn is-active" role="tab" aria-selected="true" data-lab-tab="decode">
+      {UI.tabDecode}
+    </button>
+    <button type="button" class="lab-tab-btn" role="tab" aria-selected="false" data-lab-tab="diff">
+      {UI.tabDiff}
+    </button>
+  </div>
+
+  <div data-lab-panel="decode">
+    <div class="ast-pg-presets">
+      <span class="ast-pg-presets-label">{UI.presetsLabel}</span>
+      {
+        SAMPLES.map((s, i) => (
+          <button type="button" class:list={['ast-preset-btn', i === 0 && 'is-active']} data-lab-sample={s.id}>
+            {s.label[locale]}
+          </button>
+        ))
+      }
+      <label class="lab-enc-select">
+        <span>{UI.encodingLabel}</span>
+        <select data-lab-encoding>
+          <option value="auto">auto</option>
+          <option value="hex" selected>hex</option>
+          <option value="base64">base64</option>
+          <option value="utf8">utf8</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="ast-pg-status">
+      <div class="ast-pg-status-row">
+        <span class="ast-pg-status-label">{UI.detectedLabel}</span>
+        <div class="ast-pg-metrics" data-lab-steps></div>
+      </div>
+      <div class="ast-pg-pills" data-lab-formats></div>
+    </div>
+
+    <div class="ast-pg-grid">
+      <div class="ast-pg-pane">
+        <div class="ast-pg-pane-head">
+          <span>{UI.inputTitle}</span>
+          <button type="button" class="ast-mini-btn is-primary" data-lab-run>{UI.decodeBtn}</button>
+        </div>
+        <textarea class="ast-pg-textarea lab-textarea" data-lab-input spellcheck="false">{SAMPLES[0].data}</textarea>
+      </div>
+      <div class="ast-pg-pane">
+        <div class="ast-pg-pane-head">
+          <span>{UI.outputTitle}</span>
+          <button type="button" class="ast-mini-btn" data-lab-copy>{UI.copyBtn}</button>
+        </div>
+        <pre class="ast-pg-output lab-output" data-lab-output><code></code></pre>
+      </div>
+    </div>
+  </div>
+
+  <div data-lab-panel="diff" hidden>
+    <div class="lab-diff-card">
+      <div class="lab-diff-head">
+        <strong>{UI.diffHeadline}</strong>
+        <p>{UI.diffSummary}</p>
+      </div>
+      <div class="lab-diff-grid">
+        <div class="ast-pg-pane">
+          <div class="ast-pg-pane-head"><span>run-a.jsonl (Baseline)</span></div>
+          <pre class="lab-diff-pre"><code>{`{"probe":"entropy","event":"Date.now","value":1700000000000}
+{"probe":"envval","receiver":"Navigator","prop":"hardwareConcurrency","val":8}
+{"probe":"codec","event":"TextEncoder.encode","text":"ts=1700000000000&nonce=a1b2"}
+{"probe":"net","event":"fetch","url":"http://127.0.0.1:8000/api/submit",
+  "headers":{"content-type":"application/json","x-sig-v":"1"},
+  "body":"{\\"token\\":\\"demo_run_a\\"}"}`}</code></pre>
+        </div>
+        <div class="ast-pg-pane">
+          <div class="ast-pg-pane-head"><span>run-b.jsonl (Compare)</span></div>
+          <pre class="lab-diff-pre"><code>{`{"probe":"entropy","event":"Date.now","value":1700000000000}
+{"probe":"envval","receiver":"Navigator","prop":"hardwareConcurrency","val":8}
+{"probe":"codec","event":"TextEncoder.encode","text":"ts=1700000000000&nonce=c3d4"}
+{"probe":"net","event":"fetch","url":"http://127.0.0.1:8000/api/submit",
+  "headers":{"content-type":"application/json","x-sig-v":"2"},
+  "body":"{\\"token\\":\\"demo_run_b\\"}"}`}</code></pre>
+        </div>
+      </div>
+      <div class="lab-diff-result">
+        <code>fetch:http://127.0.0.1:8000/api/submit</code>
+        <span class="ast-handoff-tag">Header x-sig-v: "1" → "2"</span>
+        <span class="ast-handoff-tag">Body SHA256: 8f0acffd6318 → 18d2ad216f2f</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ast-pg-handoff br-handoff">
+    <div class="ast-pg-handoff-body">
+      <strong>{UI.handoffTitle}</strong>
+      <p>{UI.handoffDesc}</p>
+    </div>
+    <div class="ast-pg-handoff-actions">
+      <a class="btn primary" href={repoUrl} target="_blank" rel="noopener">{UI.ctaGithub}</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { decodePayload } from '../lib/lab-payload-decoder';
+
+  const root = document.querySelector<HTMLElement>('[data-lab-playground]');
+  if (root) {
+    const samples: Array<{ id: string; encoding: string; data: string }> = JSON.parse(root.dataset.samples || '[]');
+    const ui = JSON.parse(root.dataset.ui || '{}');
+    const sampleMap = new Map(samples.map((s) => [s.id, s]));
+
+    const tabBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-lab-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-lab-panel]'));
+    for (const tb of tabBtns) {
+      tb.addEventListener('click', () => {
+        const target = tb.dataset.labTab;
+        tabBtns.forEach((b) => {
+          const on = b === tb;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', String(on));
+        });
+        panels.forEach((p) => {
+          p.hidden = p.dataset.labPanel !== target;
+        });
+      });
+    }
+
+    const inputEl = root.querySelector<HTMLTextAreaElement>('[data-lab-input]')!;
+    const encEl = root.querySelector<HTMLSelectElement>('[data-lab-encoding]')!;
+    const outCodeEl = root.querySelector<HTMLElement>('[data-lab-output] code')!;
+    const stepsEl = root.querySelector<HTMLElement>('[data-lab-steps]')!;
+    const formatsEl = root.querySelector<HTMLElement>('[data-lab-formats]')!;
+    const runBtn = root.querySelector<HTMLButtonElement>('[data-lab-run]')!;
+    const copyBtn = root.querySelector<HTMLButtonElement>('[data-lab-copy]')!;
+    const sampleBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-lab-sample]'));
+
+    async function render() {
+      const enc = (encEl.value || 'auto') as 'auto' | 'hex' | 'base64' | 'utf8';
+      const report = await decodePayload(inputEl.value, enc);
+      stepsEl.textContent = report.steps.join(' → ') || `${report.raw_bytes_len} B`;
+      formatsEl.innerHTML = '';
+      if (report.detected_formats.length === 0) {
+        const sp = document.createElement('span');
+        sp.className = 'ast-probe-pill is-idle';
+        sp.textContent = ui.noneDetected;
+        formatsEl.appendChild(sp);
+      } else {
+        for (const f of report.detected_formats) {
+          const sp = document.createElement('span');
+          sp.className = 'ast-probe-pill is-online';
+          sp.textContent = f;
+          formatsEl.appendChild(sp);
+        }
+      }
+      outCodeEl.textContent = JSON.stringify(report, null, 2);
+    }
+
+    for (const btn of sampleBtns) {
+      btn.addEventListener('click', () => {
+        const s = sampleMap.get(btn.dataset.labSample || '');
+        if (!s) return;
+        sampleBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        inputEl.value = s.data;
+        encEl.value = s.encoding;
+        render();
+      });
+    }
+
+    let timer: number | null = null;
+    inputEl.addEventListener('input', () => {
+      sampleBtns.forEach((b) => b.classList.remove('is-active'));
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(render, 200);
+    });
+    encEl.addEventListener('change', render);
+    runBtn.addEventListener('click', render);
+
+    let copyTimer: number | null = null;
+    copyBtn.addEventListener('click', async () => {
+      const txt = outCodeEl.textContent || '';
+      if (!txt) return;
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      copyBtn.textContent = ui.copiedBtn;
+      copyBtn.classList.add('is-copied');
+      if (copyTimer) window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(() => {
+        copyBtn.textContent = ui.copyBtn;
+        copyBtn.classList.remove('is-copied');
+      }, 2000);
+    });
+
+    render();
+  }
+</script>
